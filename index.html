@@ -6,434 +6,800 @@
   <meta name="description" content="Guilherme dos Santos — engenheiro de software com foco em backend Java, engenharia de produto e inteligência artificial aplicada. APIs REST, sistemas distribuídos e soluções escaláveis." />
   <meta name="keywords" content="engenheiro de software, backend java, spring boot, engenharia de produto, product engineer, inteligência artificial, llm, microsserviços, api rest, sistemas distribuídos, kafka, docker" />
   <meta name="author" content="Guilherme dos Santos" />
+  <meta name="theme-color" content="#05060d" />
+  <meta name="color-scheme" content="dark" />
   <meta property="og:title" content="Guilherme dos Santos — engenheiro de software | backend java, produto e ia" />
   <meta property="og:description" content="Engenharia de software com foco em backend Java, engenharia de produto e inteligência artificial aplicada a produtos digitais." />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://guilhermedosantoss.github.io/portfolio/" />
   <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="Guilherme dos Santos" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Guilherme dos Santos — engenheiro de software | backend java, produto e ia" />
+  <meta name="twitter:description" content="Engenharia de software com foco em backend Java, engenharia de produto e inteligência artificial aplicada a produtos digitais." />
+  <link rel="canonical" href="https://guilhermedosantoss.github.io/portfolio/" />
   <title>guilherme dos santos - engenheiro de software | backend java | produto e ia</title>
 
-  <!-- Fontes: Plus Jakarta Sans (títulos) + Inter (texto) + JetBrains Mono (elementos técnicos) -->
+  <!-- Ativa os estados iniciais das animações somente quando há JavaScript.
+       Se o script principal não inicializar em 4s, o conteúdo volta a ficar visível. -->
+  <script>
+    document.documentElement.classList.add('js');
+    setTimeout(function () {
+      if (!window.__portfolioReady) document.documentElement.classList.remove('js');
+    }, 4000);
+  </script>
+
+  <!-- Fontes: Space Grotesk (títulos) + Inter (texto) + JetBrains Mono (elementos técnicos) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Ícones carregados sem bloquear a renderização -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" /></noscript>
   <link rel="stylesheet" href="styles.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Guilherme dos Santos",
+    "jobTitle": "Engenheiro de Software",
+    "description": "Engenheiro de software com foco em backend Java, engenharia de produto e inteligência artificial aplicada.",
+    "email": "mailto:guilherme.devsoft@gmail.com",
+    "address": { "@type": "PostalAddress", "addressLocality": "Rio de Janeiro", "addressCountry": "BR" },
+    "worksFor": { "@type": "Organization", "name": "bnw.ad" },
+    "alumniOf": { "@type": "CollegeOrUniversity", "name": "Unicesumar" },
+    "knowsAbout": ["Java", "Spring Boot", "APIs REST", "Microsserviços", "Apache Kafka", "Forward Deployed Engineering", "Engenharia de Produto", "Inteligência Artificial"],
+    "url": "https://guilhermedosantoss.github.io/portfolio/",
+    "knowsLanguage": ["pt-BR", "en"],
+    "sameAs": ["https://www.linkedin.com/in/guilhermedevjava/", "https://github.com/GuilhermeDoSantoss"]
+  }
+  </script>
 </head>
 <body>
 
+  <a class="skip-link" href="#main">pular para o conteúdo</a>
+
+  <!-- Preloader: some no carregamento real da página (teto de 1,5s) -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader__mark">gs<span>.</span></div>
+    <div class="preloader__bar"><span></span></div>
+  </div>
+
+  <!-- Camadas globais -->
+  <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress"></span></div>
+  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+
   <!-- ==================== NAV ==================== -->
   <header class="site-header" id="site-header">
-    <nav class="nav-container" aria-label="principal">
-      <a href="#home" class="nav-logo">guilherme dos santos<span class="logo-dot">.</span></a>
-      <button class="nav-toggle" id="nav-toggle" aria-label="abrir menu" aria-expanded="false" aria-controls="nav-links">
-        <span></span><span></span><span></span>
+    <nav class="nav" aria-label="principal">
+      <a href="#home" class="nav__logo" aria-label="guilherme dos santos — início">
+        <span class="nav__mark" aria-hidden="true">gs</span>
+        <span class="nav__name">guilherme dos santos<span class="dot">.</span></span>
+      </a>
+
+      <button class="nav__toggle" id="nav-toggle" aria-label="abrir menu" aria-expanded="false" aria-controls="nav-menu">
+        <span></span><span></span>
       </button>
-      <ul class="nav-links" id="nav-links">
-        <li><a href="#about" class="nav-link">sobre</a></li>
-        <li><a href="#stack" class="nav-link">stack</a></li>
-        <li><a href="#projects" class="nav-link">projetos</a></li>
-        <li><a href="#contact" class="nav-link">contato</a></li>
-        <li>
-          <a href="https://www.linkedin.com/in/guilhermedevjava/" target="_blank" rel="noopener" class="nav-cta">
-            fale comigo <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
-          </a>
-        </li>
-      </ul>
+
+      <div class="nav__menu" id="nav-menu">
+        <ul class="nav__links" id="nav-links">
+          <li class="nav__indicator" id="nav-indicator" aria-hidden="true"></li>
+          <li><a href="#about" class="nav__link">sobre</a></li>
+          <li><a href="#journey" class="nav__link">trajetória</a></li>
+          <li><a href="#stack" class="nav__link">stack</a></li>
+          <li><a href="#projects" class="nav__link">projetos</a></li>
+          <li><a href="#contact" class="nav__link">contato</a></li>
+        </ul>
+        <a href="https://www.linkedin.com/in/guilhermedevjava/" target="_blank" rel="noopener" class="nav__cta">
+          fale comigo <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+        </a>
+      </div>
     </nav>
   </header>
 
-  <!-- ==================== HERO ==================== -->
-  <section id="home" class="hero">
-    <div class="hero-grid-bg"></div>
-    <div class="hero-noise"></div>
-    <div class="hero-inner">
-      <div class="hero-badge reveal">
-        <span class="badge-dot"></span>
-        disponível para oportunidades
-      </div>
-      <h1 class="hero-title reveal">
-        product<br />
-        <em>engineer</em>
-      </h1>
-      <p class="hero-sub reveal">
-        backend java · ai software engineer · ia
-      </p>
-      <div class="hero-actions reveal">
-        <a href="#projects" class="btn btn-primary">ver projetos</a>
-        <a href="#contact" class="btn btn-ghost">entrar em contato</a>
-      </div>
-      <div class="hero-stats reveal">
-        <div class="stat">
-          <span class="stat-num">4</span>
-          <span class="stat-label">projetos<br/>em destaque</span>
-        </div>
-        <div class="stat-divider"></div>
-        <div class="stat">
-          <span class="stat-num">+3 anos</span>
-          <span class="stat-label"><br/> experiência</span>
-        </div>
-      </div>
-    </div>
-  </section>
+  <main id="main">
 
-  <!-- ==================== ABOUT ==================== -->
-  <section id="about" class="section about">
-    <div class="container">
-      <div class="about-layout">
-        <div class="about-left">
-          <div class="section-label reveal">01 - sobre</div>
-          <h2 class="section-title reveal">
-            engenharia com<br/>visão de<br/><em>produto.</em>
-          </h2>
-          <div class="photo-frame reveal">
-            <img src="img/eu.jpeg" alt="retrato de guilherme dos santos" loading="lazy" />
-            <div class="photo-accent"></div>
+    <!-- ==================== HERO ==================== -->
+    <section id="home" class="hero">
+      <div class="hero__bg" aria-hidden="true">
+        <canvas class="hero__canvas" id="hero-canvas"></canvas>
+        <div class="hero__grid"></div>
+        <div class="hero__orb hero__orb--a" data-parallax="0.18"></div>
+        <div class="hero__orb hero__orb--b" data-parallax="0.32"></div>
+        <div class="hero__spot" id="hero-spot"></div>
+      </div>
+
+      <div class="hero__inner">
+        <div class="hero__content">
+          <div class="badge hero__anim" style="--o:0">
+            <span class="badge__dot" aria-hidden="true"></span>
+            disponível para oportunidades
+          </div>
+
+          <p class="hero__eyebrow hero__anim" style="--o:1">guilherme dos santos <span aria-hidden="true">—</span> engenheiro de software</p>
+
+          <h1 class="hero__title" aria-label="product engineer">
+            <span class="hero__line" aria-hidden="true"><span class="hero__word" data-split-chars>product</span></span>
+            <span class="hero__line" aria-hidden="true"><span class="hero__word hero__word--grad">engineer</span></span>
+          </h1>
+
+          <p class="hero__sub hero__anim" style="--o:3">
+            <span class="hero__prompt" aria-hidden="true">&gt;</span>
+            <span class="sr-only">backend java · forward deployed engineering · ai software engineer java · ia</span>
+            <span class="hero__rotator" id="hero-rotator" aria-hidden="true"
+                  data-words="backend java|forward deployed engineering|ai software engineer|inteligência artificial">backend java · ai software engineer java · ia</span>
+            <span class="hero__caret" aria-hidden="true"></span>
+          </p>
+
+          <div class="hero__actions hero__anim" style="--o:4">
+            <a href="#projects" class="btn btn--primary" data-magnetic>
+              <span>ver projetos</span> <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </a>
+            <a href="#contact" class="btn btn--ghost" data-magnetic><span>entrar em contato</span></a>
+          </div>
+
+          <dl class="hero__stats hero__anim" style="--o:5">
+            <div class="stat">
+              <dt class="stat__label">projetos em destaque</dt>
+              <dd class="stat__num"><span data-count="4">4</span></dd>
+            </div>
+            <div class="stat">
+              <dt class="stat__label">de experiência</dt>
+              <dd class="stat__num">+<span data-count="3">3</span><small> anos</small></dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Cartão de código: resume o perfil com dados reais do portfólio -->
+        <div class="hero__visual hero__anim" style="--o:4" data-parallax="-0.06">
+          <div class="hero__ring hero__ring--a" aria-hidden="true"></div>
+          <div class="hero__ring hero__ring--b" aria-hidden="true"></div>
+
+          <div class="code-card" data-tilt role="img" aria-label="trecho de código java que resume o perfil: product engineer e ai software engineer na bnw.ad, foco em backend java, forward deployed engineering, engenharia de produto e ia aplicada, rio de janeiro, disponível para oportunidades">
+            <div class="code-card__bar" aria-hidden="true">
+              <span></span><span></span><span></span>
+              <em>GuilhermeDosSantos.java</em>
+            </div>
+<pre class="code-card__body" aria-hidden="true"><code><span class="t-ann">@ProductEngineer</span>
+<span class="t-key">public class</span> <span class="t-cls">GuilhermeDosSantos</span> {
+
+  <span class="t-cls">String</span> cargo =
+    <span class="t-str">"product engineer · ai software engineer java"</span>;
+  <span class="t-cls">String</span> empresa = <span class="t-str">"bnw.ad"</span>;
+  <span class="t-cls">String</span> local = <span class="t-str">"rio de janeiro, br"</span>;
+
+  <span class="t-cls">List</span>&lt;<span class="t-cls">String</span>&gt; foco = <span class="t-cls">List</span>.<span class="t-fn">of</span>(
+    <span class="t-str">"backend java"</span>,
+    <span class="t-str">"forward deployed engineering"</span>,
+    <span class="t-str">"engenharia de produto"</span>,
+    <span class="t-str">"ia aplicada"</span>
+  );
+
+  <span class="t-key">boolean</span> disponivel = <span class="t-key">true</span>;
+}</code></pre>
+          </div>
+
+          <span class="float-chip float-chip--a" aria-hidden="true"><i class="fas fa-cubes"></i> microsserviços</span>
+          <span class="float-chip float-chip--b" aria-hidden="true"><i class="fas fa-bolt"></i> apache kafka</span>
+          <span class="float-chip float-chip--c" aria-hidden="true"><i class="fas fa-robot"></i> agentes de ia</span>
+        </div>
+      </div>
+
+      <a href="#about" class="hero__scroll" aria-label="rolar para a seção sobre">
+        <span class="hero__scroll-mouse" aria-hidden="true"><span></span></span>
+        <span class="hero__scroll-text">scroll</span>
+      </a>
+    </section>
+
+    <!-- ==================== ABOUT ==================== -->
+    <section id="about" class="section about">
+      <div class="container about__layout">
+
+        <div class="about__media" data-reveal="left">
+          <figure class="portrait" data-tilt>
+            <div class="portrait__frame">
+              <img src="img/eu.jpeg" alt="retrato de guilherme dos santos" loading="lazy" decoding="async" width="560" height="700" />
+              <span class="portrait__fallback" aria-hidden="true">gs<span>.</span></span>
+            </div>
+            <span class="portrait__corner portrait__corner--tl" aria-hidden="true"></span>
+            <span class="portrait__corner portrait__corner--br" aria-hidden="true"></span>
+            <figcaption class="portrait__tag">
+              <i class="fas fa-location-dot" aria-hidden="true"></i> rio de janeiro, br
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="about__content">
+          <p class="eyebrow" data-reveal><span>01</span> sobre</p>
+          <h2 class="title" data-split>engenharia com visão de <em>produto.</em></h2>
+
+          <p class="about__lead" data-reveal>
+            sou engenheiro de software com foco em backend java, engenharia de produto e inteligência artificial. desenvolvo apis rest, sistemas distribuídos e aplicações escaláveis pensando em quem vai usá-las.
+          </p>
+
+          <div class="about__body" data-stagger>
+            <p data-reveal>
+              vou além da implementação: procuro entender o problema de negócio, avaliar alternativas de arquitetura e contribuir para decisões que equilibram valor, segurança, performance, custos e manutenibilidade.
+            </p>
+            <p data-reveal>
+              gosto de assumir a responsabilidade do problema até a entrega, trabalhando junto de produto, design e outras áreas: do entendimento dos requisitos às discussões técnicas, code reviews e melhoria contínua.
+            </p>
+            <p data-reveal>
+              também desenvolvo conhecimentos em ia generativa, com agentes, llms, engenharia de prompts, rag e automação, aplicando onde realmente agrega valor ao produto.
+            </p>
+            <p data-reveal>
+              tenho visão de produto de ponta a ponta: de product discovery, entendimento das necessidades dos clientes e validação de hipóteses até decisões arquiteturais, desenvolvimento e acompanhamento de resultados, atuando com saas b2b, agentes de inteligência artificial e arquiteturas orientadas a eventos.
+            </p>
+          </div>
+
+          <ul class="facts" data-stagger>
+            <li class="fact card" data-reveal data-spot>
+              <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+              <strong>ads - unicesumar</strong>
+              <span>tecnólogo em análise e desenvolvimento de sistemas · conclusão prevista em dez/2026</span>
+            </li>
+            <li class="fact card" data-reveal data-spot>
+              <i class="fas fa-briefcase" aria-hidden="true"></i>
+              <strong>bnw.ad</strong>
+              <span>sistemas web, apis e automação · desde 01/2023</span>
+            </li>
+            <li class="fact card" data-reveal data-spot>
+              <i class="fas fa-location-dot" aria-hidden="true"></i>
+              <strong>rio de janeiro, br</strong>
+              <span>remoto | híbrido - disponível</span>
+            </li>
+            <li class="fact card" data-reveal data-spot>
+              <i class="fas fa-language" aria-hidden="true"></i>
+              <strong>idiomas</strong>
+              <span>português nativo · inglês técnico</span>
+            </li>
+          </ul>
+
+          <div data-reveal>
+            <a href="https://www.linkedin.com/in/guilhermedevjava/" target="_blank" rel="noopener" class="btn btn--primary" data-magnetic>
+              <span>ver linkedin</span> <i class="fab fa-linkedin" aria-hidden="true"></i>
+            </a>
           </div>
         </div>
-        <div class="about-right">
-          <p class="about-lead reveal">
-            sou engenheiro de software com foco em backend java, engenharia de produto e inteligência artificial. Desenvolvo apis rest, sistemas distribuídos e aplicações escaláveis pensando em quem vai usá-las.</p>
-          <p class="about-body reveal">
-            vou além da implementação: procuro entender o problema de negócio, avaliar alternativas de arquitetura e contribuir para decisões que equilibram valor, segurança, performance, custos e manutenibilidade.</p>
-          <p class="about-body reveal">
-            gosto de assumir a responsabilidade do problema até a entrega, trabalhando junto de produto, design e outras áreas: do entendimento dos requisitos às discussões técnicas, code reviews e melhoria contínua.</p>
-          <p class="about-body reveal">
-            também desenvolvo conhecimentos em ia generativa, com agentes, llms, engenharia de prompts, rag e automação, aplicando onde realmente agrega valor ao produto. Atualmente trabalho na bnw.ad como product engineer e ai software engineer, atuando no desenvolvimento de soluções saas b2b com java, spring boot, typescript, node.js e inteligência artificial, integrando apis, dados, agentes de ia e automações comerciais e também atuo voluntariamente na comunidade soujava, que são eventos bimestrais e já palestrei sobre meu projeto pessoal pix simulador com jwt, kafka e idempotência com redis.</p>
-          <div class="about-highlights reveal">
-            <div class="highlight-item">
-              <i class="fas fa-graduation-cap" aria-hidden="true"></i>
-              <div>
-                <strong>ads - unicesumar</strong>
-                <span>análise e desenvolvimento de sistemas · conclusão prevista em dez/2026</span>
+      </div>
+    </section>
+
+    <!-- ==================== JOURNEY (timeline) ==================== -->
+    <section id="journey" class="section journey">
+      <div class="container">
+        <header class="section__head">
+          <p class="eyebrow" data-reveal><span>02</span> trajetória</p>
+          <h2 class="title" data-split>experiência &amp; <em>formação</em></h2>
+          <p class="section__sub" data-reveal>onde atuo hoje, como contribuo com a comunidade e minha formação acadêmica.</p>
+        </header>
+
+        <ol class="timeline" id="timeline">
+          <li class="timeline__rail" aria-hidden="true"><span id="timeline-progress"></span></li>
+
+          <li class="timeline__item">
+            <p class="timeline__period"><span class="pill pill--live"><span class="badge__dot" aria-hidden="true"></span> 01/2023 — atual</span></p>
+            <span class="timeline__dot" aria-hidden="true"></span>
+            <article class="timeline__card card" data-reveal="right" data-spot>
+              <p class="timeline__kind"><i class="fas fa-briefcase" aria-hidden="true"></i> experiência profissional</p>
+              <h3>bnw.ad</h3>
+              <p class="timeline__role">forward deployed engineering · product engineering · ai software engineering java</p>
+              <p>atuo no desenvolvimento de soluções saas b2b com java, spring boot, typescript, node.js e inteligência artificial, integrando apis, dados, agentes de ia e automações comerciais.</p>
+              <ul class="highlights highlights--single timeline__list">
+                <li>atuação de ponta a ponta no ciclo de engenharia de produto: product discovery, identificação de problemas dos clientes e validação de hipóteses até definição de soluções, arquitetura, implementação, entrega e acompanhamento de resultados.</li>
+                <li>trabalho com equipes de engenharia, produto, design, jurídico, liderança técnica e especialistas comerciais, contribuindo para o alinhamento de prioridades, escopo, riscos, dependências e planejamento de entregas em ambientes ágeis.</li>
+                <li>desenvolvimento de apis rest, serviços backend e integrações com java, spring boot, typescript e node.js, utilizando processamento assíncrono, mensageria, idempotência, mecanismos de retentativa e tratamento de falhas.</li>
+              </ul>
+              <div class="collapse" id="bnw-more">
+                <div class="collapse__inner">
+                  <ul class="highlights highlights--single timeline__list">
+                    <li>participação em decisões arquiteturais, code reviews e avaliação de alternativas e trade-offs, aplicando design patterns, clean architecture, solid e ddd, com foco em escalabilidade, segurança, performance e manutenibilidade.</li>
+                    <li>análise de métricas de produto e engenharia, identificação de gargalos e priorização de melhorias voltadas à experiência do cliente, conversão comercial, eficiência operacional e otimização de custos.</li>
+                    <li>testes automatizados unitários, de integração e e2e, além de práticas de observabilidade, logs estruturados, monitoramento, investigação de bugs e estratégias de recuperação de falhas.</li>
+                  </ul>
+                </div>
+              </div>
+              <button class="collapse__toggle" type="button" aria-expanded="true" aria-controls="bnw-more" data-collapse
+                      data-label-open="ver menos" data-label-closed="ver todas as 6 frentes de atuação">
+                <span>ver menos</span> <i class="fas fa-chevron-down" aria-hidden="true"></i>
+              </button>
+              <ul class="tags" aria-label="tecnologias">
+                <li>java</li><li>spring boot</li><li>typescript</li><li>node.js</li><li>inteligência artificial</li><li>saas b2b</li><li>mensageria</li><li>testes e2e</li>
+              </ul>
+            </article>
+          </li>
+
+          <li class="timeline__item">
+            <p class="timeline__period"><span class="pill pill--live"><span class="badge__dot" aria-hidden="true"></span> 04/2023 — atual</span></p>
+            <span class="timeline__dot" aria-hidden="true"></span>
+            <article class="timeline__card card" data-reveal="right" data-spot>
+              <p class="timeline__kind"><i class="fas fa-code" aria-hidden="true"></i> freelance</p>
+              <h3>desenvolvedor full stack java</h3>
+              <p class="timeline__role">freelancer · sistemas e sites para clientes</p>
+              <ul class="highlights highlights--single timeline__list">
+                <li>sistema para o restaurante pedacinhos de maria com java e spring boot, quatro interfaces web e comunicação websocket/stomp entre pedidos e cozinha; testes junit 5/mockito, docker, ci no github actions e deploy na render.</li>
+                <li>otimização da latência de login da aplicação hospedada na render, mitigando o impacto do cold start com warmup na inicialização: tempo de resposta reduzido de 5,4–5,8s para aproximadamente 0,5–0,6s nos testes realizados.</li>
+                <li>portfólio do personal trainer gabriel venancio (2024) e site institucional inside football, para um agente esportivo de futebol (2023).</li>
+              </ul>
+              <ul class="tags" aria-label="tecnologias">
+                <li>java</li><li>spring boot</li><li>websocket/stomp</li><li>docker</li><li>github actions</li><li>render</li><li>html</li><li>css</li><li>javascript</li>
+              </ul>
+            </article>
+          </li>
+
+          <li class="timeline__item">
+            <p class="timeline__period"><span class="pill pill--live"><span class="badge__dot" aria-hidden="true"></span> 2025 — atual</span></p>
+            <span class="timeline__dot" aria-hidden="true"></span>
+            <article class="timeline__card card" data-reveal="right" data-spot>
+              <p class="timeline__kind"><i class="fas fa-users" aria-hidden="true"></i> comunidade</p>
+              <h3>soujava</h3>
+              <p class="timeline__role">voluntário · palestrante</p>
+              <p>atuo voluntariamente na comunidade soujava, na organização de eventos técnicos bimestrais, e já palestrei sobre meu projeto pessoal pix simulador, com jwt, kafka e idempotência com redis.</p>
+              <ul class="tags" aria-label="temas">
+                <li>jwt</li><li>kafka</li><li>idempotência com redis</li>
+              </ul>
+            </article>
+          </li>
+
+          <li class="timeline__item">
+            <p class="timeline__period"><span class="pill">conclusão prevista · dez/2026</span></p>
+            <span class="timeline__dot" aria-hidden="true"></span>
+            <article class="timeline__card card" data-reveal="right" data-spot>
+              <p class="timeline__kind"><i class="fas fa-graduation-cap" aria-hidden="true"></i> formação acadêmica</p>
+              <h3>unicesumar</h3>
+              <p class="timeline__role">tecnólogo em análise e desenvolvimento de sistemas (ads)</p>
+            </article>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ==================== STACK ==================== -->
+    <section id="stack" class="section stack">
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__track">
+          <span>java</span><span>spring boot</span><span>apis rest</span><span>microsserviços</span><span>apache kafka</span><span>redis</span><span>postgresql</span><span>docker</span><span>aws</span><span>agentes de ia</span><span>llms</span><span>rag</span><span>product thinking</span>
+          <span>java</span><span>spring boot</span><span>apis rest</span><span>microsserviços</span><span>apache kafka</span><span>redis</span><span>postgresql</span><span>docker</span><span>aws</span><span>agentes de ia</span><span>llms</span><span>rag</span><span>product thinking</span>
+        </div>
+      </div>
+
+      <div class="container">
+        <header class="section__head">
+          <p class="eyebrow" data-reveal><span>03</span> tecnologias</p>
+          <h2 class="title" data-split>tecnologias &amp; <em>práticas</em></h2>
+          <p class="section__sub" data-reveal>o que uso para construir sistemas robustos, testados e prontos para produção.</p>
+        </header>
+
+        <div class="stack__grid" data-stagger>
+
+          <article class="stack__group card stack__group--wide" data-reveal data-spot>
+            <h3 class="stack__title"><i class="fas fa-server" aria-hidden="true"></i> backend &amp; arquitetura</h3>
+            <ul class="chips">
+              <li class="chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" alt="" width="18" height="18" loading="lazy" /> java 8–21</li>
+              <li class="chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/spring/spring-original.svg" alt="" width="18" height="18" loading="lazy" /> spring boot</li>
+              <li class="chip"><i class="fas fa-shield-halved" aria-hidden="true"></i> spring security</li>
+              <li class="chip"><i class="fas fa-plug" aria-hidden="true"></i> apis rest</li>
+              <li class="chip"><i class="fas fa-key" aria-hidden="true"></i> jwt</li>
+              <li class="chip"><i class="fas fa-tower-broadcast" aria-hidden="true"></i> websocket/stomp</li>
+              <li class="chip"><i class="fas fa-cubes" aria-hidden="true"></i> microsserviços</li>
+              <li class="chip"><i class="fas fa-sitemap" aria-hidden="true"></i> clean architecture</li>
+              <li class="chip"><i class="fas fa-layer-group" aria-hidden="true"></i> ddd | solid</li>
+              <li class="chip"><i class="fas fa-repeat" aria-hidden="true"></i> idempotência</li>
+              <li class="chip"><i class="fas fa-network-wired" aria-hidden="true"></i> sistemas distribuídos</li>
+              <li class="chip"><i class="fas fa-diagram-project" aria-hidden="true"></i> arquitetura orientada a eventos</li>
+              <li class="chip"><i class="fas fa-shuffle" aria-hidden="true"></i> processamento assíncrono</li>
+              <li class="chip"><i class="fas fa-puzzle-piece" aria-hidden="true"></i> design patterns</li>
+              <li class="chip"><i class="fas fa-drafting-compass" aria-hidden="true"></i> system design</li>
+            </ul>
+          </article>
+
+          <article class="stack__group card" data-reveal data-spot>
+            <h3 class="stack__title"><i class="fas fa-database" aria-hidden="true"></i> bancos de dados &amp; mensageria</h3>
+            <ul class="chips">
+              <li class="chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg" alt="" width="18" height="18" loading="lazy" /> postgresql</li>
+              <li class="chip"><img class="icon-bright" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" alt="" width="18" height="18" loading="lazy" /> mysql</li>
+              <li class="chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg" alt="" width="18" height="18" loading="lazy" /> mongodb</li>
+              <li class="chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/redis/redis-original.svg" alt="" width="18" height="18" loading="lazy" /> redis</li>
+              <li class="chip"><img class="icon-invert" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/apachekafka/apachekafka-original.svg" alt="" width="18" height="18" loading="lazy" /> apache kafka</li>
+              <li class="chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/rabbitmq/rabbitmq-original.svg" alt="" width="18" height="18" loading="lazy" /> rabbitmq</li>
+              <li class="chip"><i class="fas fa-table" aria-hidden="true"></i> sql</li>
+              <li class="chip"><i class="fas fa-folder-tree" aria-hidden="true"></i> nosql</li>
+            </ul>
+          </article>
+
+          <article class="stack__group card" data-reveal data-spot>
+            <h3 class="stack__title"><i class="fas fa-cloud" aria-hidden="true"></i> cloud &amp; devops</h3>
+            <ul class="chips">
+              <li class="chip"><i class="fab fa-aws" aria-hidden="true"></i> aws · ec2 · s3 · lambda · sqs · sns · api gateway</li>
+              <li class="chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" alt="" width="18" height="18" loading="lazy" /> docker</li>
+              <li class="chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/githubactions/githubactions-original.svg" alt="" width="18" height="18" loading="lazy" /> github actions</li>
+              <li class="chip"><i class="fas fa-infinity" aria-hidden="true"></i> ci/cd</li>
+              <li class="chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" alt="" width="18" height="18" loading="lazy" /> git</li>
+              <li class="chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg" alt="" width="18" height="18" loading="lazy" /> linux</li>
+              <li class="chip"><i class="fas fa-cloud-bolt" aria-hidden="true"></i> serverless</li>
+            </ul>
+          </article>
+
+          <article class="stack__group card" data-reveal data-spot>
+            <h3 class="stack__title"><i class="fas fa-vial" aria-hidden="true"></i> qualidade &amp; boas práticas</h3>
+            <ul class="chips">
+              <li class="chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/junit/junit-original.svg" alt="" width="18" height="18" loading="lazy" /> junit 5</li>
+              <li class="chip"><i class="fas fa-mask" aria-hidden="true"></i> mockito</li>
+              <li class="chip"><i class="fas fa-vial" aria-hidden="true"></i> mockmvc</li>
+              <li class="chip"><i class="fas fa-check-double" aria-hidden="true"></i> tdd</li>
+              <li class="chip"><i class="fas fa-list-check" aria-hidden="true"></i> testes unitários e de integração</li>
+              <li class="chip"><i class="fas fa-code-pull-request" aria-hidden="true"></i> code review</li>
+              <li class="chip"><i class="fas fa-eye" aria-hidden="true"></i> observabilidade</li>
+              <li class="chip"><i class="fas fa-list" aria-hidden="true"></i> logs estruturados</li>
+              <li class="chip"><i class="fas fa-lock" aria-hidden="true"></i> autenticação e autorização</li>
+            </ul>
+          </article>
+
+          <article class="stack__group card" data-reveal data-spot>
+            <h3 class="stack__title"><i class="fas fa-robot" aria-hidden="true"></i> ia &amp; automação</h3>
+            <ul class="chips">
+              <li class="chip"><i class="fas fa-robot" aria-hidden="true"></i> agentes de ia</li>
+              <li class="chip"><i class="fas fa-brain" aria-hidden="true"></i> llms</li>
+              <li class="chip"><i class="fas fa-terminal" aria-hidden="true"></i> engenharia de prompts</li>
+              <li class="chip"><i class="fas fa-book-open" aria-hidden="true"></i> rag</li>
+              <li class="chip"><i class="fas fa-screwdriver-wrench" aria-hidden="true"></i> tool calling</li>
+              <li class="chip"><i class="fas fa-gears" aria-hidden="true"></i> automação inteligente</li>
+            </ul>
+          </article>
+
+          <article class="stack__group card stack__group--full" data-reveal data-spot>
+            <h3 class="stack__title"><i class="fas fa-compass" aria-hidden="true"></i> produto &amp; negócio</h3>
+            <ul class="chips">
+              <li class="chip"><i class="fas fa-rocket" aria-hidden="true"></i> product engineering</li>
+              <li class="chip"><i class="fas fa-compass" aria-hidden="true"></i> product thinking</li>
+              <li class="chip"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> product discovery</li>
+              <li class="chip"><i class="fas fa-window-restore" aria-hidden="true"></i> saas</li>
+              <li class="chip"><i class="fas fa-chart-line" aria-hidden="true"></i> product metrics</li>
+              <li class="chip"><i class="fas fa-users" aria-hidden="true"></i> customer-centric thinking</li>
+              <li class="chip"><i class="fas fa-bullseye" aria-hidden="true"></i> gtm engineering</li>
+              <li class="chip"><i class="fas fa-chart-pie" aria-hidden="true"></i> decisões orientadas a dados</li>
+              <li class="chip"><i class="fas fa-clipboard-list" aria-hidden="true"></i> análise de requisitos</li>
+            </ul>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PROJECTS ==================== -->
+    <section id="projects" class="section projects">
+      <div class="container">
+        <header class="section__head">
+          <p class="eyebrow" data-reveal><span>04</span> projetos</p>
+          <h2 class="title" data-split>trabalhos <em>selecionados</em></h2>
+          <p class="section__sub" data-reveal>projetos que demonstram expertise técnica e impacto real no negócio.</p>
+        </header>
+
+        <div class="projects__list">
+
+          <!-- 01 · Estudo de caso em destaque -->
+          <article class="case card" data-reveal data-spot>
+            <div class="case__head">
+              <span class="case__index" aria-hidden="true">01</span>
+              <div class="case__meta">
+                <span class="pill pill--accent">fullstack · java · javascript</span>
+                <span class="pill pill--live"><span class="badge__dot" aria-hidden="true"></span> implantado e em uso</span>
+                <span class="case__year">2026</span>
               </div>
             </div>
-            <div class="highlight-item">
-              <i class="fas fa-briefcase" aria-hidden="true"></i>
-              <div>
-                <strong>bnw.ad</strong>
-                <span>sistemas web, apis e automação</span>
+
+            <div class="case__grid">
+              <div class="case__text">
+                <h3 class="case__title">restaurante pedacinhos de maria</h3>
+                <p class="case__subtitle">sistema completo de pedidos para restaurante</p>
+
+                <dl class="case__story">
+                  <div>
+                    <dt>problema</dt>
+                    <dd>um problema real e cotidiano de um pequeno restaurante familiar: os clientes precisavam ouvir o cardápio em voz alta, um por um, todos os dias, e a cozinha dependia de alguém levar o pedido fisicamente até lá.</dd>
+                  </div>
+                  <div>
+                    <dt>solução</dt>
+                    <dd>o que começou como um cardápio com qr code virou um sistema completo de pedidos e operação, com painel de cozinha ao vivo, contas de funcionários com acesso por perfil aprovadas pelo dono e sincronização de pedidos em tempo real, atualmente implantado e em uso.</dd>
+                  </div>
+                  <div>
+                    <dt>resultado</dt>
+                    <dd>otimização da latência de login na render, mitigando o cold start com warmup na inicialização: <strong class="metric">5,4–5,8s → ~0,5–0,6s</strong> de tempo de resposta nos testes realizados.</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <!-- Diagrama montado apenas com os componentes descritos no projeto -->
+              <figure class="diagram" data-tilt aria-label="arquitetura: quatro frontends independentes se comunicam por api rest e websocket/stomp com o backend spring boot, organizado nos módulos auth, menu e order, que usa mongodb atlas e a whatsapp cloud api; deploy dockerizado na render">
+                <figcaption class="diagram__caption">arquitetura</figcaption>
+                <div class="diagram__node diagram__node--client">
+                  <i class="fas fa-qrcode" aria-hidden="true"></i>
+                  <div><strong>quatro frontends independentes</strong><span>html · css · javascript, sem frameworks</span></div>
+                </div>
+                <div class="diagram__links" aria-hidden="true">
+                  <span class="diagram__link"><em>api rest · openapi</em></span>
+                  <span class="diagram__link diagram__link--alt"><em>websocket/stomp</em></span>
+                </div>
+                <div class="diagram__node diagram__node--core">
+                  <i class="fas fa-server" aria-hidden="true"></i>
+                  <div>
+                    <strong>backend spring boot</strong>
+                    <span>spring security · jwt · acesso por perfil</span>
+                    <ul class="diagram__modules"><li>auth</li><li>menu</li><li>order</li></ul>
+                  </div>
+                </div>
+                <div class="diagram__links" aria-hidden="true">
+                  <span class="diagram__link"></span>
+                  <span class="diagram__link diagram__link--alt"></span>
+                </div>
+                <div class="diagram__row">
+                  <div class="diagram__node">
+                    <i class="fas fa-database" aria-hidden="true"></i>
+                    <div><strong>mongodb atlas</strong><span>índices ttl</span></div>
+                  </div>
+                  <div class="diagram__node">
+                    <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                    <div><strong>whatsapp cloud api</strong><span>pedido pronto</span></div>
+                  </div>
+                </div>
+                <p class="diagram__foot"><i class="fab fa-docker" aria-hidden="true"></i> docker · render · github actions</p>
+              </figure>
+            </div>
+
+            <div class="case__section">
+              <h4 class="case__label">destaques técnicos</h4>
+              <ul class="highlights">
+                <li>cardápio digital com qr code, sem necessidade de login para os clientes</li>
+                <li>painel de cozinha em tempo real com fila de pedidos ao vivo</li>
+                <li>atualização do status dos pedidos ao vivo (websocket/stomp)</li>
+                <li>autenticação jwt com controle de acesso por perfil (funcionário vs. dono)</li>
+                <li>painel administrativo interno para aprovar/rejeitar contas de funcionários</li>
+                <li>integração com a whatsapp cloud api para notificações de pedido pronto</li>
+              </ul>
+              <div class="collapse" id="case-1-more">
+                <div class="collapse__inner">
+                  <ul class="highlights">
+                    <li>api rest documentada com openapi/swagger</li>
+                    <li>backend dockerizado com deploy na render</li>
+                    <li>mongodb atlas com retenção de dados via índices ttl</li>
+                    <li>quatro frontends independentes, sem frameworks</li>
+                    <li>testes unitários com junit5 + mockito</li>
+                    <li>organização modular do backend por funcionalidade (auth, menu, order)</li>
+                    <li>tratamento de exceções centralizado e estruturado</li>
+                  </ul>
+                </div>
+              </div>
+              <button class="collapse__toggle" type="button" aria-expanded="true" aria-controls="case-1-more" data-collapse
+                      data-label-open="ver menos" data-label-closed="ver todos os 13 destaques">
+                <span>ver menos</span> <i class="fas fa-chevron-down" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <div class="case__footer">
+              <ul class="tags" aria-label="stack tecnológica">
+                <li>java</li><li>spring boot</li><li>spring security</li><li>jwt</li><li>spring validation</li><li>docker</li><li>mongodb atlas</li><li>websocket/stomp</li><li>ci/cd</li><li>github actions</li><li>render</li><li>whatsapp cloud api</li><li>javascript</li><li>html</li><li>css</li><li>junit5</li>
+              </ul>
+              <div class="case__links">
+                <a href="https://github.com/GuilhermeDoSantoss/pedacinho-de-maria" target="_blank" rel="noopener" class="btn btn--sm btn--ghost">
+                  <i class="fab fa-github" aria-hidden="true"></i> <span>github</span>
+                </a>
+                <a href="https://pedacinhos-de-maria.onrender.com/" target="_blank" rel="noopener" class="btn btn--sm btn--ghost">
+                  <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> <span>demo</span>
+                </a>
+                <a href="https://www.linkedin.com/feed/update/urn:li:activity:7496344069170888704/" target="_blank" rel="noopener" class="btn btn--sm btn--ghost">
+                  <i class="fas fa-circle-play" aria-hidden="true"></i> <span>vídeo explicativo</span>
+                </a>
               </div>
             </div>
-            <div class="highlight-item">
-              <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
-              <div>
-                <strong>rio de janeiro, br</strong>
-                <span>remoto | híbrido - disponível</span>
+          </article>
+
+          <!-- 02 · Simulador de Pix -->
+          <article class="case card" data-reveal data-spot>
+            <div class="case__head">
+              <span class="case__index" aria-hidden="true">02</span>
+              <div class="case__meta">
+                <span class="pill pill--accent">backend · java</span>
+                <span class="case__year">2026</span>
               </div>
             </div>
+
+            <div class="case__grid">
+              <div class="case__text">
+                <h3 class="case__title">simulador de pix</h3>
+                <p class="case__subtitle">sistema de pagamentos instantâneos</p>
+                <p class="case__desc">um simulador de pagamentos pix construído com java e spring boot, reproduzindo conceitos comuns em sistemas financeiros modernos. o projeto implementa autenticação jwt, idempotência com redis, processamento assíncrono com kafka e detecção de fraude baseada em comportamento.</p>
+              </div>
+
+              <figure class="diagram diagram--pipeline" data-tilt aria-label="blocos da solução: autenticação jwt, idempotência com redis, processamento assíncrono com kafka, detecção de fraude comportamental e postgresql">
+                <figcaption class="diagram__caption">blocos da solução</figcaption>
+                <ol class="pipeline">
+                  <li><i class="fas fa-key" aria-hidden="true"></i><div><strong>jwt · spring security</strong><span>autenticação segura</span></div></li>
+                  <li><i class="fas fa-repeat" aria-hidden="true"></i><div><strong>redis</strong><span>idempotência contra transações duplicadas</span></div></li>
+                  <li><i class="fas fa-bolt" aria-hidden="true"></i><div><strong>apache kafka</strong><span>processamento assíncrono de pagamentos</span></div></li>
+                  <li><i class="fas fa-user-shield" aria-hidden="true"></i><div><strong>detecção de fraude</strong><span>baseada em comportamento</span></div></li>
+                  <li><i class="fas fa-database" aria-hidden="true"></i><div><strong>postgresql</strong><span>persistência</span></div></li>
+                </ol>
+              </figure>
+            </div>
+
+            <div class="case__section">
+              <h4 class="case__label">destaques técnicos</h4>
+              <ul class="highlights">
+                <li>idempotência com redis para evitar transações duplicadas</li>
+                <li>processamento assíncrono de pagamentos com kafka</li>
+                <li>detecção de fraude comportamental</li>
+                <li>autenticação segura com jwt e spring security</li>
+                <li>apis rest documentadas com swagger/openapi</li>
+                <li>testes automatizados e arquitetura seguindo boas práticas do mercado</li>
+              </ul>
+            </div>
+
+            <div class="case__footer">
+              <ul class="tags" aria-label="stack tecnológica">
+                <li>java</li><li>spring boot</li><li>spring security</li><li>jwt</li><li>postgresql</li><li>redis</li><li>apache kafka</li><li>docker</li><li>junit 5</li><li>ci/cd</li>
+              </ul>
+              <div class="case__links">
+                <a href="https://github.com/GuilhermeDoSantoss/pix-simulator" target="_blank" rel="noopener" class="btn btn--sm btn--ghost">
+                  <i class="fab fa-github" aria-hidden="true"></i> <span>github</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 03 e 04 · Freelance -->
+          <div class="projects__pair">
+
+            <article class="project card" data-reveal data-spot data-tilt>
+              <div class="case__head">
+                <span class="case__index" aria-hidden="true">03</span>
+                <div class="case__meta">
+                  <span class="pill pill--accent">freelance · web</span>
+                  <span class="case__year">2024</span>
+                </div>
+              </div>
+              <h3 class="case__title">portfólio - personal trainer gabriel venancio</h3>
+              <p class="case__desc">site profissional para um especialista em educação física com pós-graduação em biomecânica e nutrição esportiva. apresenta serviços, expertise e trajetória profissional por meio de uma experiência envolvente.</p>
+              <ul class="highlights highlights--single">
+                <li>interações e navegação no lado do cliente</li>
+                <li>apresentação visual otimizada e arquitetura de frontend leve</li>
+                <li>seção de serviços com ofertas detalhadas e destaques de recursos</li>
+                <li>seção de contato com whatsapp, e-mail, localização e horário de atendimento</li>
+                <li>seções com imagens para branding pessoal e apresentação dos serviços</li>
+                <li>comportamento responsivo mobile-first em diferentes tamanhos de tela</li>
+                <li>publicado como aplicação web pronta para produção</li>
+              </ul>
+              <div class="case__footer">
+                <ul class="tags" aria-label="stack tecnológica"><li>html</li><li>css</li><li>javascript</li></ul>
+                <div class="case__links">
+                  <a href="https://github.com/GuilhermeDoSantoss/portfolio.cliente.gabvenancio" target="_blank" rel="noopener" class="btn btn--sm btn--ghost">
+                    <i class="fab fa-github" aria-hidden="true"></i> <span>github</span>
+                  </a>
+                  <a href="https://personal-gabriel.vercel.app/" target="_blank" rel="noopener" class="btn btn--sm btn--ghost">
+                    <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> <span>demo</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <article class="project card" data-reveal data-spot data-tilt>
+              <div class="case__head">
+                <span class="case__index" aria-hidden="true">04</span>
+                <div class="case__meta">
+                  <span class="pill pill--accent">freelance · web</span>
+                  <span class="case__year">2023</span>
+                </div>
+              </div>
+              <h3 class="case__title">inside football - agente esportivo</h3>
+              <p class="case__desc">um site institucional profissional desenvolvido para um agente esportivo de futebol, criado para fortalecer sua presença digital, apresentar sua carreira e serviços profissionais e criar um canal direto de comunicação com atletas, clubes, agentes e parceiros de negócio.</p>
+              <ul class="highlights highlights--single">
+                <li>perfis de atletas exibindo foto, posição, idade e clube atual</li>
+                <li>garantir acessibilidade em desktop, tablet e dispositivos móveis</li>
+                <li>apresentar os serviços oferecidos a atletas profissionais e da base</li>
+                <li>criar uma experiência moderna alinhada ao mercado do futebol profissional</li>
+                <li>elenco de atletas com cards individuais</li>
+                <li>gestão de carreira</li>
+                <li>facilitar a comunicação com atletas, clubes e parceiros de negócio</li>
+              </ul>
+              <div class="case__footer">
+                <ul class="tags" aria-label="stack tecnológica"><li>html</li><li>css</li><li>javascript</li></ul>
+                <div class="case__links">
+                  <a href="https://github.com/GuilhermeDoSantoss/cliente.daniel" target="_blank" rel="noopener" class="btn btn--sm btn--ghost">
+                    <i class="fab fa-github" aria-hidden="true"></i> <span>github</span>
+                  </a>
+                  <a href="https://insidefootbal.netlify.app/" target="_blank" rel="noopener" class="btn btn--sm btn--ghost">
+                    <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> <span>demo</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+
           </div>
-          <a href="https://www.linkedin.com/in/guilhermedevjava/" target="_blank" rel="noopener" class="btn btn-primary reveal">
-            ver linkedin <i class="fab fa-linkedin" aria-hidden="true"></i>
+        </div>
+
+        <div class="projects__cta" data-reveal>
+          <a href="https://github.com/GuilhermeDoSantoss" target="_blank" rel="noopener" class="btn btn--ghost" data-magnetic>
+            <span>ver todos os projetos no github</span> <i class="fab fa-github" aria-hidden="true"></i>
           </a>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ==================== STACK ==================== -->
-  <section id="stack" class="section stack-section">
-    <div class="container">
-      <div class="section-label reveal">02 - tecnologias</div>
-      <h2 class="section-title reveal">tecnologias & <em>práticas</em></h2>
-      <p class="section-sub reveal">
-        o que uso para construir sistemas robustos, testados e prontos para produção.</p>
-
-      <div class="stack-grid">
-
-        <div class="stack-group reveal">
-          <h3 class="stack-group-title"><i class="fas fa-server" aria-hidden="true"></i> backend & arquitetura</h3>
-          <div class="stack-items">
-            <div class="stack-item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" alt="Java" /><span>java 8–21</span></div>
-            <div class="stack-item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/spring/spring-original.svg" alt="Spring Boot" /><span>spring boot</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-shield-halved" aria-hidden="true"></i><span>spring security</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-plug" aria-hidden="true"></i><span>apis rest</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-key" aria-hidden="true"></i><span>jwt</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-tower-broadcast" aria-hidden="true"></i><span>websocket/stomp</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-cubes" aria-hidden="true"></i><span>microsserviços</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-sitemap" aria-hidden="true"></i><span>clean architecture</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-layer-group" aria-hidden="true"></i><span>ddd | solid</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-repeat" aria-hidden="true"></i><span>idempotência</span></div>
-          </div>
-        </div>
-
-        <div class="stack-group reveal">
-          <h3 class="stack-group-title"><i class="fas fa-database" aria-hidden="true"></i> bancos de dados & mensageria</h3>
-          <div class="stack-items">
-            <div class="stack-item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg" alt="PostgreSQL" /><span>postgresql</span></div>
-            <div class="stack-item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" alt="MySQL" /><span>mysql</span></div>
-            <div class="stack-item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg" alt="MongoDB" /><span>mongodb</span></div>
-            <div class="stack-item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/redis/redis-original.svg" alt="Redis" /><span>redis</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-bolt" aria-hidden="true"></i><span>apache kafka</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-paper-plane" aria-hidden="true"></i><span>rabbitmq</span></div>
-          </div>
-        </div>
-
-        <div class="stack-group reveal">
-          <h3 class="stack-group-title"><i class="fas fa-cloud" aria-hidden="true"></i> cloud & devops</h3>
-          <div class="stack-items">
-            <div class="stack-item icon-text"><i class="fab fa-aws" aria-hidden="true"></i><span>aws</span></div>
-            <div class="stack-item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" alt="Docker" /><span>docker</span></div>
-            <div class="stack-item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" alt="GitHub" /><span>github actions</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-infinity" aria-hidden="true"></i><span>ci/cd</span></div>
-            <div class="stack-item icon-text"><i class="fab fa-git-alt" aria-hidden="true"></i><span>git</span></div>
-            <div class="stack-item icon-text"><i class="fab fa-linux" aria-hidden="true"></i><span>linux</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-cloud-bolt" aria-hidden="true"></i><span>serverless</span></div>
-          </div>
-        </div>
-
-        <div class="stack-group reveal">
-          <h3 class="stack-group-title"><i class="fas fa-vial" aria-hidden="true"></i> qualidade & boas práticas</h3>
-          <div class="stack-items">
-            <div class="stack-item icon-text"><i class="fas fa-flask" aria-hidden="true"></i><span>junit 5</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-mask" aria-hidden="true"></i><span>mockito</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-vial" aria-hidden="true"></i><span>mockmvc</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-check-double" aria-hidden="true"></i><span>tdd</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-code-pull-request" aria-hidden="true"></i><span>code review</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-eye" aria-hidden="true"></i><span>observabilidade</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-list" aria-hidden="true"></i><span>logs estruturados</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-lock" aria-hidden="true"></i><span>autenticação e autorização</span></div>
-          </div>
-        </div>
-
-        <div class="stack-group reveal">
-          <h3 class="stack-group-title"><i class="fas fa-robot" aria-hidden="true"></i> ia & automação</h3>
-          <div class="stack-items">
-            <div class="stack-item icon-text"><i class="fas fa-robot" aria-hidden="true"></i><span>agentes de ia</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-brain" aria-hidden="true"></i><span>llms</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-terminal" aria-hidden="true"></i><span>engenharia de prompts</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-book-open" aria-hidden="true"></i><span>rag</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-screwdriver-wrench" aria-hidden="true"></i><span>tool calling</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-gears" aria-hidden="true"></i><span>automação inteligente</span></div>
-          </div>
-        </div>
-
-        <div class="stack-group reveal">
-          <h3 class="stack-group-title"><i class="fas fa-compass" aria-hidden="true"></i> produto & negócio</h3>
-          <div class="stack-items">
-            <div class="stack-item icon-text"><i class="fas fa-compass" aria-hidden="true"></i><span>product thinking</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><span>product discovery</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-window-restore" aria-hidden="true"></i><span>saas</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-chart-line" aria-hidden="true"></i><span>product metrics</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-users" aria-hidden="true"></i><span>customer-centric thinking</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-bullseye" aria-hidden="true"></i><span>gtm engineering</span></div>
-            <div class="stack-item icon-text"><i class="fas fa-chart-pie" aria-hidden="true"></i><span>decisões orientadas a dados</span></div>
-          </div>
-        </div>
-
+    <!-- ==================== CONTACT ==================== -->
+    <section id="contact" class="section contact">
+      <div class="contact__bg" aria-hidden="true">
+        <div class="contact__orb contact__orb--a"></div>
+        <div class="contact__orb contact__orb--b"></div>
+        <div class="contact__grid"></div>
       </div>
-    </div>
-  </section>
 
-  <!-- ==================== PROJECTS ==================== -->
-  <section id="projects" class="section projects-section">
-    <div class="container">
-      <div class="section-label reveal">03 - projetos</div>
-      <h2 class="section-title reveal">trabalhos<em> selecionados</em></h2>
-      <p class="section-sub reveal">
-        projetos que demonstram expertise técnica e impacto real no negócio.
-      </p>
- 
-      <div class="projects-grid">
- 
-        <!-- Featured -->
-        <article class="project-card project-featured reveal">
-          <div class="project-meta">
-            <span class="project-tag">fullstack · java · javascript</span>
-            <span class="project-year">2026</span>
-          </div>
-          <h3 class="project-title">restaurante pedacinhos de maria - sistema completo de pedidos para restaurante</h3>
-          <p class="project-desc">
-            um sistema completo de pedidos e operação criado para resolver um problema real e cotidiano de um pequeno restaurante familiar: os clientes precisavam ouvir o cardápio em voz alta, um por um, todos os dias, e a cozinha dependia de alguém levar o pedido fisicamente até lá. o que começou como um cardápio com qr code virou um sistema completo, com painel de cozinha ao vivo, contas de funcionários com acesso por perfil aprovadas pelo dono e sincronização de pedidos em tempo real, atualmente implantado e em uso.<div class="project-impact">
-          <span><i class="fas fa-check-circle"></i> cardápio digital com qr code, sem necessidade de login para os clientes</span>
-          <span><i class="fas fa-check-circle"></i> painel de cozinha em tempo real com fila de pedidos ao vivo</span>
-          <span><i class="fas fa-check-circle"></i> atualização do status dos pedidos ao vivo (websocket/stomp)</span>
-          <span><i class="fas fa-check-circle"></i> autenticação jwt com controle de acesso por perfil (funcionário vs. dono)</span>
-          <span><i class="fas fa-check-circle"></i> painel administrativo interno para aprovar/rejeitar contas de funcionários</span>
-          <span><i class="fas fa-check-circle"></i> api rest documentada com openapi/swagger</span>
-          <span><i class="fas fa-check-circle"></i> backend dockerizado com deploy na render</span>
-          <span><i class="fas fa-check-circle"></i> mongodb atlas com retenção de dados via índices ttl</span>
-          <span><i class="fas fa-check-circle"></i> quatro frontends independentes, sem frameworks</span>
-          <span><i class="fas fa-check-circle"></i> testes unitários com junit5 + mockito</span>
-          <span><i class="fas fa-check-circle"></i> organização modular do backend por funcionalidade (auth, menu, order)</span>
-          <span><i class="fas fa-check-circle"></i> integração com a whatsapp cloud api para notificações de pedido pronto</span>
-          <span><i class="fas fa-check-circle"></i> tratamento de exceções centralizado e estruturado</span>
-          </div>
-          <div class="project-tech">
-            <span>java</span><span>spring boot</span><span>spring security</span><span>jwt</span><span>spring validation</span><span>docker</span><span>mongodb atlas</span><span>websocket/stomp</span><span>ci/cd</span><span>github actions</span><span>render</span><span>whatsapp cloud api</span><span>javascript</span><span>html</span><span>css</span><span>junit5</span>
-          </div>
-          <div class="project-links">
-            <a href="https://github.com/GuilhermeDoSantoss/pedacinho-de-maria" target="_blank" rel="noopener" class="project-link-btn">
-              <i class="fab fa-github"></i> github
-            </a>
-            <a href="https://pedacinhos-de-maria.onrender.com/" target="_blank" rel="noopener" class="project-link-btn">
-              <i class="fas fa-external-link-alt"></i> demo
-            </a>
-            <a href="https://www.linkedin.com/feed/update/urn:li:activity:7496344069170888704/" target="_blank" rel="noopener" class="project-link-btn">
-              <i class="fas fa-external-link-alt"></i> vídeo explicativo
-            </a>
-          </div>
-        </article>
- 
-        <article class="project-card reveal">
-          <div class="project-meta">
-            <span class="project-tag">backend · java</span>
-            <span class="project-year">2026</span>
-          </div>
-          <h3 class="project-title">simulador de pix - sistema de pagamentos instantâneos</h3>
-          <p class="project-desc">
-            um simulador de pagamentos pix construído com java e spring boot, reproduzindo conceitos comuns em sistemas financeiros modernos. o projeto implementa autenticação jwt, idempotência com redis, processamento assíncrono com kafka e detecção de fraude baseada em comportamento.
-            <div class="project-impact">
-          <span><i class="fas fa-check-circle"></i> idempotência com redis para evitar transações duplicadas</span>
-          <span><i class="fas fa-check-circle"></i> processamento assíncrono de pagamentos com kafka</span>
-          <span><i class="fas fa-check-circle"></i> detecção de fraude comportamental</span>
-          <span><i class="fas fa-check-circle"></i> autenticação segura com jwt e spring security</span>
-          <span><i class="fas fa-check-circle"></i> apis rest documentadas com swagger/openapi</span>
-          <span><i class="fas fa-check-circle"></i> testes automatizados e arquitetura seguindo boas práticas do mercado</span>
-          </div>
-          <div class="project-tech">
-            <span>java</span><span>spring boot</span><span>spring security</span><span>jwt</span><span>postgresql</span><span>redis</span><span>apache kafka</span><span>docker</span><span>junit 5</span><span>ci/cd</span>
-          </div>
-          <div class="project-links">
-            <a href="https://github.com/GuilhermeDoSantoss/pix-simulator" target="_blank" rel="noopener" class="project-link-btn">
-              <i class="fab fa-github"></i> github
-            </a>
-          </div>
-        </article>
- 
-        <article class="project-card reveal">
-          <div class="project-meta">
-            <span class="project-tag">freelance · web</span>
-            <span class="project-year">2024</span>
-          </div>
-          <h3 class="project-title">portfólio - personal trainer gabriel venancio</h3>
-          <p class="project-desc">
-            site profissional para um especialista em educação física com pós-graduação em biomecânica e nutrição esportiva. apresenta serviços, expertise e trajetória profissional por meio de uma experiência envolvente.</p>
-            <div class="project-impact">
-          <span><i class="fas fa-check-circle"></i> interações e navegação no lado do cliente</span>
-          <span><i class="fas fa-check-circle"></i> apresentação visual otimizada e arquitetura de frontend leve</span>
-          <span><i class="fas fa-check-circle"></i> seção de serviços com ofertas detalhadas e destaques de recursos</span>
-          <span><i class="fas fa-check-circle"></i> seção de contato com whatsapp, e-mail, localização e horário de atendimento</span>
-          <span><i class="fas fa-check-circle"></i> seções com imagens para branding pessoal e apresentação dos serviços</span>
-          <span><i class="fas fa-check-circle"></i> comportamento responsivo mobile-first em diferentes tamanhos de tela</span>
-          <span><i class="fas fa-check-circle"></i> publicado como aplicação web pronta para produção</span>
-          </div>
-          <div class="project-tech">
-            <span>html</span><span>css</span><span>javascript</span>
-          </div>
-          <div class="project-links">
-            <a href="https://github.com/GuilhermeDoSantoss/portfolio.cliente.gabvenancio" target="_blank" rel="noopener" class="project-link-btn">
-              <i class="fab fa-github"></i> github
-            </a>
-            <a href="https://personal-gabriel.vercel.app/" target="_blank" rel="noopener" class="project-link-btn">
-              <i class="fas fa-external-link-alt"></i> demo
-            </a>
-          </div>
-        </article>
- 
-        <article class="project-card reveal">
-          <div class="project-meta">
-            <span class="project-tag">freelance · web</span>
-            <span class="project-year">2023</span>
-          </div>
-          <h3 class="project-title">inside football - agente esportivo</h3>
-          <p class="project-desc">
-            um site institucional profissional desenvolvido para um agente esportivo de futebol, criado para fortalecer sua presença digital, apresentar sua carreira e serviços profissionais e criar um canal direto de comunicação com atletas, clubes, agentes e parceiros de negócio.</p>
-          <div class="project-impact">
-          <span><i class="fas fa-check-circle"></i> perfis de atletas exibindo foto, posição, idade e clube atual</span>
-          <span><i class="fas fa-check-circle"></i> garantir acessibilidade em desktop, tablet e dispositivos móveis</span>
-          <span><i class="fas fa-check-circle"></i> apresentar os serviços oferecidos a atletas profissionais e da base</span>
-          <span><i class="fas fa-check-circle"></i> criar uma experiência moderna alinhada ao mercado do futebol profissional</span>
-          <span><i class="fas fa-check-circle"></i> elenco de atletas com cards individuais</span>
-          <span><i class="fas fa-check-circle"></i> gestão de carreira</span>
-          <span><i class="fas fa-check-circle"></i> facilitar a comunicação com atletas, clubes e parceiros de negócio</span>
-          </div>
-          <div class="project-tech">
-            <span>html</span><span>css</span><span>javascript</span>
-          </div>
-          <div class="project-links">
-            <a href="https://github.com/GuilhermeDoSantoss/cliente.daniel" target="_blank" rel="noopener" class="project-link-btn">
-              <i class="fab fa-github"></i> github
-            </a>
-            <a href="https://insidefootbal.netlify.app/" target="_blank" rel="noopener" class="project-link-btn">
-              <i class="fas fa-external-link-alt"></i> demo
-            </a>
-          </div>
-        </article>
- 
-      </div>
- 
-      <div class="projects-cta reveal">
-        <a href="https://github.com/GuilhermeDoSantoss" target="_blank" rel="noopener" class="btn btn-ghost">
-          ver todos os projetos no github <i class="fab fa-github"></i>
-        </a>
-      </div>
-    </div>
-  </section>
- 
-  <!-- ==================== CONTACT ==================== -->
-  <section id="contact" class="section contact-section">
-    <div class="container">
-      <div class="contact-inner">
-        <div class="section-label reveal">04 - contato</div>
-        <h2 class="contact-title reveal">
-          vamos construir<br/><em>algo juntos?</em>
-        </h2>
-        <p class="contact-sub reveal">
+      <div class="container contact__inner">
+        <p class="eyebrow" data-reveal><span>05</span> contato</p>
+        <h2 class="title title--xl" data-split>vamos construir <em>algo juntos?</em></h2>
+        <p class="section__sub" data-reveal>
           aberto a oportunidades em backend java, engenharia de produto e arquitetura de software, costumo responder em até 12 horas.
         </p>
-        <div class="contact-options reveal">
-          <a href="mailto:guilherme.devsoft@gmail.com" class="contact-card">
-            <i class="fas fa-envelope" aria-hidden="true"></i>
-            <div>
-              <strong>e-mail</strong>
-              <span>guilherme.devsoft@gmail.com</span>
-            </div>
-          </a>
-          <a href="https://www.linkedin.com/in/guilhermedevjava/" target="_blank" rel="noopener" class="contact-card">
-            <i class="fab fa-linkedin" aria-hidden="true"></i>
-            <div>
-              <strong>linkedin</strong>
-              <span>guilhermedevjava</span>
-            </div>
-          </a>
-          <a href="https://github.com/GuilhermeDoSantoss" target="_blank" rel="noopener" class="contact-card">
-            <i class="fab fa-github" aria-hidden="true"></i>
-            <div>
-              <strong>github</strong>
-              <span>guilhermedosantoss</span>
-            </div>
+
+        <div class="contact__cta" data-reveal>
+          <a href="https://wa.me/5521990459497?text=ol%C3%A1%2C%20guilherme!%20encontrei%20seu%20portf%C3%B3lio%20e%20gostaria%20de%20conversar%20sobre%20uma%20oportunidade%20profissional."
+             target="_blank" rel="noopener" class="btn btn--primary btn--lg" data-magnetic>
+            <i class="fab fa-whatsapp" aria-hidden="true"></i> <span>iniciar conversa no whatsapp</span>
           </a>
         </div>
-        <div class="contact-whatsapp reveal">
-          <button class="btn btn-primary btn-lg" onclick="openWhatsApp()">
-            <i class="fab fa-whatsapp" aria-hidden="true"></i> iniciar conversa no whatsapp
-          </button>
-        </div>
+
+        <ul class="contact__cards" data-stagger>
+          <li data-reveal>
+            <a href="mailto:guilherme.devsoft@gmail.com" class="contact-card card" data-spot>
+              <i class="fas fa-envelope" aria-hidden="true"></i>
+              <span class="contact-card__text"><strong>e-mail</strong><span>guilherme.devsoft@gmail.com</span></span>
+              <i class="fas fa-arrow-right contact-card__arrow" aria-hidden="true"></i>
+            </a>
+          </li>
+          <li data-reveal>
+            <a href="https://www.linkedin.com/in/guilhermedevjava/" target="_blank" rel="noopener" class="contact-card card" data-spot>
+              <i class="fab fa-linkedin" aria-hidden="true"></i>
+              <span class="contact-card__text"><strong>linkedin</strong><span>guilhermedevjava</span></span>
+              <i class="fas fa-arrow-right contact-card__arrow" aria-hidden="true"></i>
+            </a>
+          </li>
+          <li data-reveal>
+            <a href="https://github.com/GuilhermeDoSantoss" target="_blank" rel="noopener" class="contact-card card" data-spot>
+              <i class="fab fa-github" aria-hidden="true"></i>
+              <span class="contact-card__text"><strong>github</strong><span>guilhermedosantoss</span></span>
+              <i class="fas fa-arrow-right contact-card__arrow" aria-hidden="true"></i>
+            </a>
+          </li>
+        </ul>
       </div>
-    </div>
-  </section>
+    </section>
+
+  </main>
 
   <!-- ==================== FOOTER ==================== -->
   <footer class="site-footer">
     <div class="container">
-      <div class="footer-inner">
-        <span class="footer-logo">guilherme dos santos<span class="accent">.</span></span>
+      <p class="footer__wordmark" aria-hidden="true">guilherme dos santos<span>.</span></p>
+      <div class="footer__row">
         <p>© 2026 guilherme dos santos - engenheiro de software</p>
-        <div class="footer-links">
+        <nav class="footer__links" aria-label="redes">
           <a href="https://github.com/GuilhermeDoSantoss" target="_blank" rel="noopener" aria-label="github"><i class="fab fa-github" aria-hidden="true"></i></a>
           <a href="https://www.linkedin.com/in/guilhermedevjava/" target="_blank" rel="noopener" aria-label="linkedin"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
-        </div>
+          <a href="#home" class="footer__top" aria-label="voltar ao topo"><i class="fas fa-arrow-up" aria-hidden="true"></i></a>
+        </nav>
       </div>
     </div>
   </footer>
 
   <!-- WhatsApp FAB -->
-  <button class="whatsapp-fab" onclick="openWhatsApp()" aria-label="abrir conversa no whatsapp">
+  <a class="whatsapp-fab" id="whatsapp-fab" target="_blank" rel="noopener" aria-label="abrir conversa no whatsapp"
+     href="https://wa.me/5521990459497?text=ol%C3%A1%2C%20guilherme!%20encontrei%20seu%20portf%C3%B3lio%20e%20gostaria%20de%20conversar%20sobre%20uma%20oportunidade%20profissional.">
     <i class="fab fa-whatsapp" aria-hidden="true"></i>
-    <span class="fab-pulse"></span>
-    <span class="fab-tooltip">vamos conversar!</span>
-  </button>
+    <span class="whatsapp-fab__pulse" aria-hidden="true"></span>
+    <span class="whatsapp-fab__tip" aria-hidden="true">vamos conversar!</span>
+  </a>
 
-  <script src="script.js"></script>
+  <script src="script.js" defer></script>
 </body>
 </html>
+
