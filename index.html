@@ -38,7 +38,7 @@
   <!-- Ícones carregados sem bloquear a renderização -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" /></noscript>
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 
   <script type="application/ld+json">
   {
@@ -480,12 +480,12 @@
         <div class="projects__list">
 
           <!-- 01 · Estudo de caso em destaque -->
-          <article class="case card" data-reveal data-spot>
+          <article class="case card case--flagship" id="pedacinhos-de-maria" data-reveal data-spot>
             <div class="case__head">
               <span class="case__index" aria-hidden="true">01</span>
               <div class="case__meta">
                 <span class="pill pill--accent">fullstack · java · javascript</span>
-                <span class="pill pill--live"><span class="badge__dot" aria-hidden="true"></span> implantado e em uso</span>
+                <span class="pill pill--live"><span class="badge__dot" aria-hidden="true"></span> em produção · pedidos no balcão</span>
                 <span class="case__year">2026</span>
               </div>
             </div>
@@ -493,16 +493,16 @@
             <div class="case__grid">
               <div class="case__text">
                 <h3 class="case__title">restaurante pedacinhos de maria</h3>
-                <p class="case__subtitle">sistema completo de pedidos para restaurante</p>
+                <p class="case__subtitle">sistema de pedidos e operação para um restaurante familiar real</p>
 
                 <dl class="case__story">
                   <div>
                     <dt>problema</dt>
-                    <dd>um problema real e cotidiano de um pequeno restaurante familiar: os clientes precisavam ouvir o cardápio em voz alta, um por um, todos os dias, e a cozinha dependia de alguém levar o pedido fisicamente até lá.</dd>
+                    <dd>o cardápio mudava todos os dias e era explicado de viva voz a cada cliente; os pedidos chegavam à cozinha por papel ou de boca e se perdiam nos horários de pico.</dd>
                   </div>
                   <div>
                     <dt>solução</dt>
-                    <dd>o que começou como um cardápio com qr code virou um sistema completo de pedidos e operação, com painel de cozinha ao vivo, contas de funcionários com acesso por perfil aprovadas pelo dono e sincronização de pedidos em tempo real, atualmente implantado e em uso.</dd>
+                    <dd>o cliente monta o pedido pelo celular, sem login, e ele aparece na tela da cozinha no mesmo instante. um backend java 21 em monólito modular atende quatro frontends, com tempo real via websocket/stomp e pagamento no balcão ou pix copia e cola.</dd>
                   </div>
                   <div>
                     <dt>resultado</dt>
@@ -511,78 +511,49 @@
                 </dl>
               </div>
 
-              <!-- Diagrama montado apenas com os componentes descritos no projeto -->
-              <figure class="diagram" data-tilt aria-label="arquitetura: quatro frontends independentes se comunicam por api rest e websocket/stomp com o backend spring boot, organizado nos módulos auth, menu e order, que usa mongodb atlas e a whatsapp cloud api; deploy dockerizado na render">
-                <figcaption class="diagram__caption">arquitetura</figcaption>
-                <div class="diagram__node diagram__node--client">
-                  <i class="fas fa-qrcode" aria-hidden="true"></i>
-                  <div><strong>quatro frontends independentes</strong><span>html · css · javascript, sem frameworks</span></div>
-                </div>
-                <div class="diagram__links" aria-hidden="true">
-                  <span class="diagram__link"><em>api rest · openapi</em></span>
-                  <span class="diagram__link diagram__link--alt"><em>websocket/stomp</em></span>
-                </div>
-                <div class="diagram__node diagram__node--core">
-                  <i class="fas fa-server" aria-hidden="true"></i>
-                  <div>
-                    <strong>backend spring boot</strong>
-                    <span>spring security · jwt · acesso por perfil</span>
-                    <ul class="diagram__modules"><li>auth</li><li>menu</li><li>order</li></ul>
-                  </div>
-                </div>
-                <div class="diagram__links" aria-hidden="true">
-                  <span class="diagram__link"></span>
-                  <span class="diagram__link diagram__link--alt"></span>
-                </div>
-                <div class="diagram__row">
-                  <div class="diagram__node">
-                    <i class="fas fa-database" aria-hidden="true"></i>
-                    <div><strong>mongodb atlas</strong><span>índices ttl</span></div>
-                  </div>
-                  <div class="diagram__node">
-                    <i class="fab fa-whatsapp" aria-hidden="true"></i>
-                    <div><strong>whatsapp cloud api</strong><span>pedido pronto</span></div>
-                  </div>
-                </div>
-                <p class="diagram__foot"><i class="fab fa-docker" aria-hidden="true"></i> docker · render · github actions</p>
+              <figure class="video" data-video data-src="assets/pedacinhos/demo.mp4" data-title="pedacinhos de maria · demonstração do sistema">
+                <a class="video__trigger" href="assets/pedacinhos/demo.mp4" aria-label="assistir à demonstração do sistema em vídeo, 3 minutos">
+                  <img src="assets/pedacinhos/poster.webp" width="1280" height="720" loading="lazy" decoding="async"
+                       alt="quadro do vídeo: celular do cliente com o pedido pronto ao lado do quadro da cozinha em tempo real" />
+                  <span class="video__play" aria-hidden="true"><i class="fas fa-play"></i></span>
+                  <span class="video__badge" aria-hidden="true"><i class="fas fa-circle-play"></i> demonstração legendada · 3:04</span>
+                </a>
+                <figcaption class="video__caption">
+                  <strong>veja o sistema em funcionamento</strong>
+                  celular do cliente e tela da cozinha lado a lado: do pedido no balcão ao aviso de pronto, e o fluxo pix copia e cola até a liberação para a cozinha. gravado em ambiente local, com openpix e whatsapp simulados.
+                </figcaption>
               </figure>
             </div>
 
+            <dl class="metrics" aria-label="indicadores do projeto">
+              <div class="metric-tile"><dd><span data-count="2410">2.410</span></dd><dt>testes automatizados aprovados no ci</dt></div>
+              <div class="metric-tile"><dd><span data-count="77">77</span></dd><dt>testes e2e com a stack completa em navegador</dt></div>
+              <div class="metric-tile"><dd><span data-count="4">4</span></dd><dt>frontends estáticos sobre um único backend</dt></div>
+              <div class="metric-tile"><dd><span data-count="5">5</span></dd><dt>jobs de ci a cada pull request</dt></div>
+            </dl>
+
             <div class="case__section">
-              <h4 class="case__label">destaques técnicos</h4>
+              <h4 class="case__label">destaques de engenharia</h4>
               <ul class="highlights">
-                <li>cardápio digital com qr code, sem necessidade de login para os clientes</li>
-                <li>painel de cozinha em tempo real com fila de pedidos ao vivo</li>
-                <li>atualização do status dos pedidos ao vivo (websocket/stomp)</li>
-                <li>autenticação jwt com controle de acesso por perfil (funcionário vs. dono)</li>
-                <li>painel administrativo interno para aprovar/rejeitar contas de funcionários</li>
-                <li>integração com a whatsapp cloud api para notificações de pedido pronto</li>
+                <li>monólito modular em java 21 e spring boot, organizado por módulo de negócio (auth, menu, order, payment)</li>
+                <li>pedido entregue à cozinha em tempo real por websocket/stomp, com reconexão e ressincronização automáticas</li>
+                <li>pix copia e cola com openpix: webhook assinado, fila sqs com dlq, idempotência e consulta ao provedor antes de liberar o pedido</li>
+                <li>spring security com jwt, papéis kitchen e owner e aprovação de contas pela proprietária</li>
+                <li>idempotência de pedidos e garantias por índices únicos e atualizações condicionais no mongodb</li>
+                <li>ci com testes de backend, integração com mongodb, frontends, lambdas, infraestrutura e e2e</li>
               </ul>
-              <div class="collapse" id="case-1-more">
-                <div class="collapse__inner">
-                  <ul class="highlights">
-                    <li>api rest documentada com openapi/swagger</li>
-                    <li>backend dockerizado com deploy na render</li>
-                    <li>mongodb atlas com retenção de dados via índices ttl</li>
-                    <li>quatro frontends independentes, sem frameworks</li>
-                    <li>testes unitários com junit5 + mockito</li>
-                    <li>organização modular do backend por funcionalidade (auth, menu, order)</li>
-                    <li>tratamento de exceções centralizado e estruturado</li>
-                  </ul>
-                </div>
-              </div>
-              <button class="collapse__toggle" type="button" aria-expanded="true" aria-controls="case-1-more" data-collapse
-                      data-label-open="ver menos" data-label-closed="ver todos os 13 destaques">
-                <span>ver menos</span> <i class="fas fa-chevron-down" aria-hidden="true"></i>
-              </button>
+              <p class="case__note"><i class="fas fa-circle-info" aria-hidden="true"></i> em produção hoje: os quatro sites e o backend, com pedidos no balcão. pix online e aviso por whatsapp estão implementados e testados com provedores simulados, aguardando homologação externa.</p>
             </div>
 
             <div class="case__footer">
               <ul class="tags" aria-label="stack tecnológica">
-                <li>java</li><li>spring boot</li><li>spring security</li><li>jwt</li><li>spring validation</li><li>docker</li><li>mongodb atlas</li><li>websocket/stomp</li><li>ci/cd</li><li>github actions</li><li>render</li><li>whatsapp cloud api</li><li>javascript</li><li>html</li><li>css</li><li>junit5</li>
+                <li>java 21</li><li>spring boot</li><li>spring security</li><li>jwt</li><li>mongodb atlas</li><li>websocket/stomp</li><li>openpix</li><li>aws lambda</li><li>sqs</li><li>api gateway</li><li>docker</li><li>github actions</li><li>render</li><li>whatsapp cloud api</li><li>javascript</li><li>junit 5</li><li>mockito</li><li>mockmvc</li>
               </ul>
               <div class="case__links">
-                <a href="https://github.com/GuilhermeDoSantoss/pedacinho-de-maria" target="_blank" rel="noopener" class="btn btn--sm btn--ghost">
+                <a href="pedacinhos-de-maria.html" class="btn btn--sm btn--primary">
+                  <span>ver estudo de caso completo</span> <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+                <a href="https://github.com/GuilhermeDoSantoss/pedacinhos-de-maria" target="_blank" rel="noopener" class="btn btn--sm btn--ghost">
                   <i class="fab fa-github" aria-hidden="true"></i> <span>github</span>
                 </a>
                 <a href="https://pedacinhos-de-maria.onrender.com/" target="_blank" rel="noopener" class="btn btn--sm btn--ghost">
@@ -799,7 +770,7 @@
     <span class="whatsapp-fab__tip" aria-hidden="true">vamos conversar!</span>
   </a>
 
-  <script src="script.js?v=2" defer></script>
+  <script src="script.js?v=3" defer></script>
 </body>
 </html>
 

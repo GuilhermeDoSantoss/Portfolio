@@ -275,7 +275,7 @@
       const step = (now) => {
         const progress = clamp((now - start) / duration, 0, 1);
         const eased = 1 - Math.pow(1 - progress, 3);
-        element.textContent = Math.round(target * eased);
+        element.textContent = Math.round(target * eased).toLocaleString('pt-BR');
         if (progress < 1) requestAnimationFrame(step);
       };
       element.textContent = '0';
@@ -537,6 +537,120 @@
     });
   }
 
+  // ---------- vídeo: poster + modal cinematográfico ----------
+  // O arquivo só começa a ser baixado quando o visitante pede a reprodução.
+  // Sem JS (ou sem <dialog>), o poster continua sendo um link direto para o MP4.
+  function initVideo() {
+    const players = $$('[data-video]');
+    if (!players.length || typeof HTMLDialogElement === 'undefined') return;
+
+    let modal = null, video = null, title = null;
+
+    const build = () => {
+      modal = document.createElement('dialog');
+      modal.className = 'video-modal';
+      modal.setAttribute('aria-label', 'reprodutor de vídeo');
+      modal.innerHTML = `
+        <div class="video-modal__bar">
+          <p class="video-modal__title"></p>
+          <button class="video-modal__close" type="button" aria-label="fechar vídeo"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+        </div>
+        <video controls playsinline preload="none"></video>`;
+      document.body.append(modal);
+      video = $('video', modal);
+      title = $('.video-modal__title', modal);
+
+      $('.video-modal__close', modal).addEventListener('click', () => modal.close());
+      // clique fora do conteúdo (no backdrop) fecha
+      modal.addEventListener('click', (event) => { if (event.target === modal) modal.close(); });
+      modal.addEventListener('close', () => {
+        video.pause();
+        document.body.classList.remove('is-locked');
+      });
+    };
+
+    const open = (player, startAt) => {
+      if (!modal) build();
+      const source = player.dataset.src;
+      if (video.getAttribute('src') !== source) {
+        video.setAttribute('src', source);
+        video.setAttribute('poster', $('img', player)?.currentSrc || '');
+      }
+      title.textContent = player.dataset.title || '';
+      document.body.classList.add('is-locked');
+      if (!modal.open) modal.showModal();
+
+      const play = () => {
+        if (Number.isFinite(startAt)) video.currentTime = startAt;
+        video.play().catch(() => {});   // se o navegador bloquear, os controles continuam disponíveis
+      };
+      if (video.readyState >= 1) play();
+      else { video.addEventListener('loadedmetadata', play, { once: true }); video.load(); }
+    };
+
+    players.forEach((player) => {
+      $('.video__trigger', player)?.addEventListener('click', (event) => { event.preventDefault(); open(player); });
+    });
+    // capítulos: abrem o mesmo vídeo no instante indicado
+    $$('[data-video-seek]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const player = document.getElementById(button.dataset.videoTarget) || players[0];
+        open(player, Number(button.dataset.videoSeek));
+      });
+    });
+  }
+
+  // ---------- abas (diagramas do estudo de caso) ----------
+  function initTabs() {
+    $$('[data-tabs]').forEach((group) => {
+      const tabs   = $$('[role="tab"]', group);
+      const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
+      if (!tabs.length) return;
+
+      const select = (index, focus) => {
+        tabs.forEach((tab, i) => {
+          const active = i === index;
+          tab.setAttribute('aria-selected', String(active));
+          tab.tabIndex = active ? 0 : -1;
+          if (panels[i]) panels[i].hidden = !active;
+        });
+        if (focus) tabs[index].focus();
+      };
+
+      tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => select(i));
+        tab.addEventListener('keydown', (event) => {
+          const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+          if (move) { event.preventDefault(); select((i + move + tabs.length) % tabs.length, true); }
+          if (event.key === 'Home') { event.preventDefault(); select(0, true); }
+          if (event.key === 'End')  { event.preventDefault(); select(tabs.length - 1, true); }
+        });
+      });
+      group.classList.add('is-enhanced');
+      select(0);
+    });
+  }
+
+  // ---------- índice lateral do estudo de caso ----------
+  function initToc() {
+    const links = $$('.toc__link');
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        links.forEach((link) => {
+          const active = link.getAttribute('href') === `#${entry.target.id}`;
+          link.classList.toggle('is-active', active);
+          if (active) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-35% 0px -60% 0px' });
+    links.forEach((link) => {
+      const section = document.getElementById(link.getAttribute('href').slice(1));
+      if (section) observer.observe(section);
+    });
+  }
+
   // ---------- retrato: fallback caso a imagem não carregue ----------
   function initPortrait() {
     const portrait = $('.portrait');
@@ -566,6 +680,9 @@
     initTilt();
     initMagnetic();
     initCollapsibles();
+    initVideo();
+    initTabs();
+    initToc();
     initPortrait();
   }
 
