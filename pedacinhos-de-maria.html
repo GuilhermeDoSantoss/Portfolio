@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Estudo de caso de engenharia: Pedacinhos de Maria, sistema de pedidos para um restaurante familiar. Java 21, Spring Boot, MongoDB, WebSocket/STOMP, PIX com OpenPix e AWS, 2.410 testes automatizados." />
+  <meta name="author" content="Guilherme dos Santos" />
+  <meta name="theme-color" content="#05060d" />
+  <meta name="color-scheme" content="dark" />
+  <meta property="og:title" content="Pedacinhos de Maria — estudo de caso de engenharia | Guilherme dos Santos" />
+  <meta property="og:description" content="Do cardápio no celular do cliente até a cozinha, em tempo real: arquitetura, pagamentos, segurança, testes e decisões de engenharia." />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:url" content="https://guilhermedosantoss.github.io/Portfolio/pedacinhos-de-maria.html" />
+  <meta property="og:image" content="https://guilhermedosantoss.github.io/Portfolio/assets/pedacinhos/poster.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://guilhermedosantoss.github.io/Portfolio/pedacinhos-de-maria.html" />
+  <title>pedacinhos de maria - estudo de caso de engenharia | guilherme dos santos</title>
+
+  <script>
+    document.documentElement.classList.add('js');
+    setTimeout(function () {
+      if (!window.__portfolioReady) document.documentElement.classList.remove('js');
+    }, 4000);
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" /></noscript>
+  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="case-study.css?v=1" />
+</head>
+<body class="case-page">
+
+  <a class="skip-link" href="#main">pular para o conteúdo</a>
+
+  <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress"></span></div>
+  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+
+  <!-- ==================== NAV ==================== -->
+  <header class="site-header" id="site-header">
+    <nav class="nav" aria-label="principal">
+      <a href="index.html" class="nav__logo" aria-label="guilherme dos santos — início">
+        <span class="nav__mark" aria-hidden="true">gs</span>
+        <span class="nav__name">guilherme dos santos<span class="dot">.</span></span>
+      </a>
+      <button class="nav__toggle" id="nav-toggle" aria-label="abrir menu" aria-expanded="false" aria-controls="nav-menu">
+        <span></span><span></span>
+      </button>
+      <div class="nav__menu" id="nav-menu">
+        <ul class="nav__links" id="nav-links">
+          <li class="nav__indicator" id="nav-indicator" aria-hidden="true"></li>
+          <li><a href="index.html#about" class="nav__link">sobre</a></li>
+          <li><a href="index.html#journey" class="nav__link">trajetória</a></li>
+          <li><a href="index.html#stack" class="nav__link">stack</a></li>
+          <li><a href="index.html#projects" class="nav__link is-active" aria-current="true">projetos</a></li>
+          <li><a href="index.html#contact" class="nav__link">contato</a></li>
+        </ul>
+        <a href="https://www.linkedin.com/in/guilhermedevjava/" target="_blank" rel="noopener" class="nav__cta">
+          fale comigo <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- ==================== 1 · APRESENTAÇÃO ==================== -->
+    <section class="cs-hero" id="overview">
+      <div class="cs-hero__bg" aria-hidden="true">
+        <div class="hero__grid"></div>
+        <div class="hero__orb hero__orb--a"></div>
+        <div class="hero__orb hero__orb--b"></div>
+      </div>
+      <div class="container">
+        <a href="index.html#projects" class="cs-back hero__anim" style="--o:0"><i class="fas fa-arrow-left" aria-hidden="true"></i> projetos</a>
+        <p class="eyebrow hero__anim" style="--o:1"><span>estudo de caso</span> engenharia de software</p>
+        <h1 class="cs-hero__title hero__anim" style="--o:2">pedacinhos <em>de maria</em></h1>
+        <p class="cs-hero__lead hero__anim" style="--o:3">
+          sistema de pedidos e operação para um restaurante familiar real: do cardápio no celular do cliente até a cozinha, em tempo real, com pagamento no balcão ou pix copia e cola.
+        </p>
+        <div class="cs-hero__pills hero__anim" style="--o:4">
+          <span class="pill pill--live"><span class="badge__dot" aria-hidden="true"></span> em produção · pedidos no balcão</span>
+          <span class="pill pill--accent">versão 1.2.0-rc.1</span>
+          <span class="pill">projeto de ponta a ponta</span>
+          <span class="pill">2026</span>
+        </div>
+        <div class="cs-hero__actions hero__anim" style="--o:5">
+          <a href="#demo" class="btn btn--primary" data-magnetic><i class="fas fa-play" aria-hidden="true"></i> <span>ver demonstração</span></a>
+          <a href="https://github.com/GuilhermeDoSantoss/pedacinhos-de-maria" target="_blank" rel="noopener" class="btn btn--ghost" data-magnetic><i class="fab fa-github" aria-hidden="true"></i> <span>código no github</span></a>
+          <a href="https://pedacinhos-de-maria.onrender.com/" target="_blank" rel="noopener" class="btn btn--ghost" data-magnetic><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> <span>sistema publicado</span></a>
+        </div>
+
+        <dl class="metrics hero__anim" style="--o:6" aria-label="indicadores do projeto">
+          <div class="metric-tile"><dd><span data-count="2410">2.410</span></dd><dt>testes automatizados aprovados no ci, sem falhas</dt></div>
+          <div class="metric-tile"><dd><span data-count="77">77</span></dd><dt>testes e2e com backend, mongodb, fila, lambdas e chromium</dt></div>
+          <div class="metric-tile"><dd><span data-count="4">4</span></dd><dt>frontends estáticos sobre um único backend modular</dt></div>
+          <div class="metric-tile"><dd><span data-count="5">5</span></dd><dt>jobs de ci executados a cada pull request</dt></div>
+        </dl>
+      </div>
+    </section>
+
+    <div class="container cs-layout">
+
+      <!-- índice lateral -->
+      <aside class="toc" aria-label="seções do estudo de caso">
+        <p class="toc__title">neste estudo</p>
+        <ol>
+          <li><a class="toc__link" href="#demo">demonstração</a></li>
+          <li><a class="toc__link" href="#problema">problema</a></li>
+          <li><a class="toc__link" href="#solucao">solução</a></li>
+          <li><a class="toc__link" href="#frontends">funcionalidades</a></li>
+          <li><a class="toc__link" href="#arquitetura">arquitetura</a></li>
+          <li><a class="toc__link" href="#stack">stack</a></li>
+          <li><a class="toc__link" href="#infra">integrações e infra</a></li>
+          <li><a class="toc__link" href="#seguranca">segurança</a></li>
+          <li><a class="toc__link" href="#qualidade">testes</a></li>
+          <li><a class="toc__link" href="#decisoes">decisões</a></li>
+          <li><a class="toc__link" href="#estado">estado atual</a></li>
+        </ol>
+      </aside>
+
+      <div class="cs-content">
+
+        <!-- ==================== 2 · DEMONSTRAÇÃO ==================== -->
+        <section class="cs-section" id="demo">
+          <p class="eyebrow" data-reveal><span>01</span> demonstração</p>
+          <h2 class="title" data-split>veja o sistema em <em>funcionamento</em></h2>
+          <p class="section__sub" data-reveal>
+            três minutos com o celular do cliente e a tela da cozinha lado a lado: a jornada do pedido no balcão, o que o backend grava e o fluxo pix copia e cola até a liberação para a cozinha.
+          </p>
+
+          <div class="cs-demo" data-reveal>
+            <figure class="video" id="demo-video" data-video data-src="assets/pedacinhos/demo.mp4" data-title="pedacinhos de maria · demonstração do sistema">
+              <a class="video__trigger" href="assets/pedacinhos/demo.mp4" aria-label="assistir à demonstração do sistema em vídeo, 3 minutos">
+                <img src="assets/pedacinhos/poster.webp" width="1280" height="720" decoding="async"
+                     alt="quadro do vídeo: celular do cliente com o pedido pronto ao lado do quadro da cozinha em tempo real" />
+                <span class="video__play" aria-hidden="true"><i class="fas fa-play"></i></span>
+                <span class="video__badge" aria-hidden="true"><i class="fas fa-circle-play"></i> demonstração legendada · 3:04</span>
+              </a>
+            </figure>
+
+            <div class="chapters">
+              <h3 class="chapters__title">capítulos</h3>
+              <ol class="chapters__list">
+                <li><button type="button" data-video-seek="6" data-video-target="demo-video"><time>0:06</time> landing page</button></li>
+                <li><button type="button" data-video-seek="13" data-video-target="demo-video"><time>0:13</time> cliente abre o cardápio, sem login</button></li>
+                <li><button type="button" data-video-seek="19" data-video-target="demo-video"><time>0:19</time> montagem do pedido</button></li>
+                <li><button type="button" data-video-seek="63" data-video-target="demo-video"><time>1:03</time> pagamento no balcão</button></li>
+                <li><button type="button" data-video-seek="74" data-video-target="demo-video"><time>1:14</time> pedido chega à cozinha na hora</button></li>
+                <li><button type="button" data-video-seek="79" data-video-target="demo-video"><time>1:19</time> por dentro do backend</button></li>
+                <li><button type="button" data-video-seek="88" data-video-target="demo-video"><time>1:28</time> preparo, pronto e aviso por whatsapp</button></li>
+                <li><button type="button" data-video-seek="111" data-video-target="demo-video"><time>1:51</time> pedido online com pix copia e cola</button></li>
+                <li><button type="button" data-video-seek="159" data-video-target="demo-video"><time>2:39</time> cozinha só recebe após a confirmação</button></li>
+                <li><button type="button" data-video-seek="169" data-video-target="demo-video"><time>2:49</time> pagamento confirmado, pedido liberado</button></li>
+              </ol>
+            </div>
+          </div>
+
+          <p class="case__note" data-reveal><i class="fas fa-circle-info" aria-hidden="true"></i>
+            <span><strong>como foi gravado.</strong> interface real, gravada sobre o sistema rodando localmente: backend spring boot, mongodb, fila sqs local, as duas lambdas e o websocket reais. a openpix e a api da meta são simuladas, então nenhum pagamento ou mensagem real acontece, e os dados são fictícios. o vídeo é legendado e não tem áudio.</span>
+          </p>
+        </section>
+
+        <!-- ==================== 3 · PROBLEMA ==================== -->
+        <section class="cs-section" id="problema">
+          <p class="eyebrow" data-reveal><span>02</span> problema de negócio</p>
+          <h2 class="title" data-split>um problema concreto <em>e diário</em></h2>
+          <p class="section__sub" data-reveal>o projeto nasceu da operação do restaurante da família, não de um exercício técnico.</p>
+
+          <ul class="cs-cards cs-cards--3" data-stagger>
+            <li class="cs-card card" data-reveal data-spot><i class="fas fa-utensils" aria-hidden="true"></i><h3>cardápio de viva voz</h3><p>o cardápio mudava todos os dias e era explicado a cada cliente, com um quadro na porta que precisava ser reescrito.</p></li>
+            <li class="cs-card card" data-reveal data-spot><i class="fas fa-receipt" aria-hidden="true"></i><h3>pedidos em papel</h3><p>os pedidos chegavam à cozinha por papel ou de boca, sem ordem clara, e se perdiam nos horários de pico.</p></li>
+            <li class="cs-card card" data-reveal data-spot><i class="fas fa-stopwatch" aria-hidden="true"></i><h3>tempo invisível</h3><p>não havia como saber o tempo de cada pedido: atrasos só eram percebidos quando o cliente reclamava.</p></li>
+            <li class="cs-card card" data-reveal data-spot><i class="fas fa-bullhorn" aria-hidden="true"></i><h3>aviso manual</h3><p>avisar que o pedido estava pronto dependia de alguém chamar o cliente ou ligar para ele.</p></li>
+            <li class="cs-card card" data-reveal data-spot><i class="fas fa-cash-register" aria-hidden="true"></i><h3>balcão não pode parar</h3><p>o pagamento acontecia no balcão em dinheiro, pix ou cartão, e essa rotina precisava continuar funcionando do mesmo jeito.</p></li>
+            <li class="cs-card cs-card--accent card" data-reveal data-spot><i class="fas fa-scale-balanced" aria-hidden="true"></i><h3>a restrição central</h3><p>a solução precisava ser simples para quem pede, sem cadastro, e barata de operar para um restaurante pequeno.</p></li>
+          </ul>
+        </section>
+
+        <!-- ==================== 4 · SOLUÇÃO ==================== -->
+        <section class="cs-section" id="solucao">
+          <p class="eyebrow" data-reveal><span>03</span> solução desenvolvida</p>
+          <h2 class="title" data-split>do qr code à <em>cozinha</em></h2>
+
+          <ol class="flow flow--wide" data-reveal>
+            <li><span class="flow__who">cliente</span><p>abre o cardápio pelo qr code, escolhe prato, acompanhamento, extras e bebida, informa nome e horário de retirada e confirma.</p></li>
+            <li><span class="flow__who">backend</span><p>valida o pedido, recalcula o valor com os preços do cardápio e grava tudo no mongodb.</p></li>
+            <li><span class="flow__who">websocket</span><p>o pedido aparece na hora no quadro da cozinha.</p></li>
+            <li><span class="flow__who">cozinha</span><p>move o pedido entre aguardando, preparando, pronto e entregue; o cliente acompanha cada mudança no celular.</p></li>
+            <li><span class="flow__who">whatsapp</span><p>quando o pedido fica pronto, a cozinha pode enviar um aviso, só para quem consentiu.</p></li>
+          </ol>
+
+          <h3 class="cs-subtitle" data-reveal>duas modalidades de pagamento, com regras diferentes de propósito</h3>
+          <div class="cs-compare" data-stagger>
+            <article class="cs-card card" data-reveal data-spot>
+              <span class="pill pill--live">no balcão · at_counter</span>
+              <h3>o restaurante continua vendendo</h3>
+              <ul class="highlights highlights--single">
+                <li>dinheiro, pix presencial, crédito ou débito</li>
+                <li>o pedido vai direto para a cozinha e é pago no restaurante</li>
+                <li>nenhuma integração financeira: sem cobrança, sem webhook, sem gateway</li>
+                <li>o sistema registra só a forma escolhida e nunca marca o pedido como pago</li>
+              </ul>
+            </article>
+            <article class="cs-card card" data-reveal data-spot>
+              <span class="pill pill--accent">online · pix copia e cola</span>
+              <h3>só entra na cozinha depois de pago</h3>
+              <ul class="highlights highlights--single">
+                <li>código pix exibido no próprio app, sem checkout externo nem redirecionamento</li>
+                <li>o pedido nasce pendente de pagamento, fora do quadro da cozinha</li>
+                <li>só é liberado depois de uma confirmação financeira validada no provedor</li>
+                <li>sem provedor configurado, o online é recusado e o balcão segue normal</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== 5 · FUNCIONALIDADES / FRONTENDS ==================== -->
+        <section class="cs-section" id="frontends">
+          <p class="eyebrow" data-reveal><span>04</span> principais funcionalidades</p>
+          <h2 class="title" data-split>quatro interfaces, <em>um backend</em></h2>
+          <p class="section__sub" data-reveal>frontends estáticos em html, css e javascript (es modules), sem framework e sem build. cada um tem um público e um nível de acesso.</p>
+
+          <div class="screens">
+            <article class="screen card" data-reveal data-spot>
+              <div class="screen__shots screen__shots--phones">
+                <img src="assets/pedacinhos/tela-cliente-cardapio.webp" width="440" height="900" loading="lazy" decoding="async" alt="customer app: cardápio com fotos, preços e tempo estimado" />
+                <img src="assets/pedacinhos/tela-cliente-confirmado.webp" width="440" height="900" loading="lazy" decoding="async" alt="customer app: pedido confirmado com código e resumo" />
+                <img src="assets/pedacinhos/tela-cliente-pix.webp" width="440" height="900" loading="lazy" decoding="async" alt="customer app: pix copia e cola com botão de copiar e contagem regressiva" />
+              </div>
+              <div class="screen__body">
+                <p class="screen__who">clientes · sem cadastro</p>
+                <h3>customer app</h3>
+                <ul class="highlights highlights--single">
+                  <li>cardápio dinâmico vindo da api, com prato do dia, fotos, preço e tempo estimado</li>
+                  <li>assistente de pedido em etapas, do prato às observações</li>
+                  <li>pagamento no balcão ou pix copia e cola, com botão de copiar e contagem regressiva</li>
+                  <li>acompanhamento do status em tempo real, sem login</li>
+                </ul>
+                <p class="screen__link"><i class="fas fa-plug" aria-hidden="true"></i> rest sem autenticação + stomp em um tópico por pedido</p>
+              </div>
+            </article>
+
+            <article class="screen card" data-reveal data-spot>
+              <div class="screen__shots">
+                <img src="assets/pedacinhos/tela-cozinha-novo-pedido.webp" width="1100" height="688" loading="lazy" decoding="async" alt="kitchen dashboard: quadro com novo pedido destacado em aguardando" />
+              </div>
+              <div class="screen__body">
+                <p class="screen__who">equipe da cozinha · conta aprovada</p>
+                <h3>kitchen dashboard</h3>
+                <ul class="highlights highlights--single">
+                  <li>quadro com quatro colunas atualizado em tempo real, com ressincronização automática</li>
+                  <li>ticket com itens, retirada e situação do pagamento: “cobrar no balcão” ou “pago online · pix”</li>
+                  <li>cronômetro de preparo calculado no servidor (verde, amarelo e vermelho)</li>
+                  <li>aviso por whatsapp e registro de recusa de avisos</li>
+                </ul>
+                <p class="screen__link"><i class="fas fa-plug" aria-hidden="true"></i> rest com jwt + stomp autenticado; a sessão expira junto com o token</p>
+              </div>
+            </article>
+
+            <article class="screen card" data-reveal data-spot>
+              <div class="screen__shots">
+                <img src="assets/pedacinhos/tela-admin.webp" width="1100" height="688" loading="lazy" decoding="async" alt="admin: painel com contas aprovadas e pendentes" />
+              </div>
+              <div class="screen__body">
+                <p class="screen__who">proprietária · papel owner</p>
+                <h3>admin</h3>
+                <ul class="highlights highlights--single">
+                  <li>lista das contas da equipe com filtro por situação</li>
+                  <li>aprova ou recusa cadastros; só uma conta pendente pode ser decidida</li>
+                </ul>
+                <p class="screen__link"><i class="fas fa-plug" aria-hidden="true"></i> rest com jwt restrito ao papel owner</p>
+              </div>
+            </article>
+
+            <article class="screen card" data-reveal data-spot>
+              <div class="screen__shots">
+                <img src="assets/pedacinhos/tela-landing.webp" width="1100" height="688" loading="lazy" decoding="async" alt="landing page do pedacinhos de maria" />
+              </div>
+              <div class="screen__body">
+                <p class="screen__who">público</p>
+                <h3>landing page</h3>
+                <ul class="highlights highlights--single">
+                  <li>apresenta o restaurante e leva às outras três aplicações</li>
+                </ul>
+                <p class="screen__link"><i class="fas fa-plug" aria-hidden="true"></i> site estático, sem chamadas ao backend</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== 6 · ARQUITETURA ==================== -->
+        <section class="cs-section" id="arquitetura">
+          <p class="eyebrow" data-reveal><span>05</span> arquitetura de software</p>
+          <h2 class="title" data-split>monólito modular, <em>fronteiras claras</em></h2>
+          <p class="section__sub" data-reveal>um único spring boot organizado por módulo de negócio. o volume de um restaurante não justifica microsserviços; os limites entre módulos ficam no código.</p>
+
+          <div class="tabs" data-tabs data-reveal>
+            <div class="tabs__list" role="tablist" aria-label="diagramas de arquitetura">
+              <button class="tabs__tab" role="tab" id="tab-geral" aria-controls="panel-geral" type="button">visão geral</button>
+              <button class="tabs__tab" role="tab" id="tab-backend" aria-controls="panel-backend" type="button">backend</button>
+              <button class="tabs__tab" role="tab" id="tab-pedido" aria-controls="panel-pedido" type="button">pedido e tempo real</button>
+              <button class="tabs__tab" role="tab" id="tab-pix" aria-controls="panel-pix" type="button">pagamento pix</button>
+              <button class="tabs__tab" role="tab" id="tab-estados" aria-controls="panel-estados" type="button">estados</button>
+            </div>
+
+            <!-- visão geral -->
+            <div class="tabs__panel" role="tabpanel" id="panel-geral" aria-labelledby="tab-geral" tabindex="0">
+              <h3 class="tabs__heading">arquitetura geral</h3>
+              <figure class="arch" aria-label="arquitetura geral: quatro frontends estáticos na render falam com um backend spring boot por rest e websocket/stomp; o backend usa mongodb atlas, openpix e a whatsapp cloud api; os webhooks de pagamento entram pela aws, passando por api gateway, lambda, fila sqs com dlq e uma segunda lambda antes de chegar ao backend">
+                <div class="arch__main">
+                  <div class="arch__zone">
+                    <p class="arch__zone-title"><i class="fas fa-cloud" aria-hidden="true"></i> render · sites estáticos</p>
+                    <div class="arch__row arch__row--4">
+                      <div class="node"><strong>landing page</strong><span>público</span></div>
+                      <div class="node"><strong>customer app</strong><span>sem login</span></div>
+                      <div class="node"><strong>kitchen dashboard</strong><span>jwt · kitchen</span></div>
+                      <div class="node"><strong>admin</strong><span>jwt · owner</span></div>
+                    </div>
+                  </div>
+                  <div class="wires" aria-hidden="true">
+                    <span class="wire"><em>rest · http/json</em></span>
+                    <span class="wire wire--alt wire--up"><em>websocket/stomp</em></span>
+                  </div>
+                  <div class="arch__zone arch__zone--core">
+                    <p class="arch__zone-title"><i class="fas fa-server" aria-hidden="true"></i> render · web service docker</p>
+                    <div class="node node--core">
+                      <strong>backend · java 21 + spring boot</strong>
+                      <span>regras de negócio, persistência, autenticação, tempo real, pagamentos e whatsapp</span>
+                      <ul class="node__chips"><li>auth</li><li>menu</li><li>order</li><li>payment</li><li>health</li></ul>
+                    </div>
+                  </div>
+                  <div class="wires wires--3" aria-hidden="true">
+                    <span class="wire"><em>leitura e escrita</em></span>
+                    <span class="wire wire--alt"><em>cria e consulta cobrança</em></span>
+                    <span class="wire"><em>pedido pronto</em></span>
+                  </div>
+                  <div class="arch__row arch__row--3">
+                    <div class="node"><i class="fas fa-database" aria-hidden="true"></i><strong>mongodb atlas</strong><span>pedidos, pagamentos, contas</span></div>
+                    <div class="node"><i class="fas fa-qrcode" aria-hidden="true"></i><strong>openpix</strong><span>pix copia e cola</span></div>
+                    <div class="node"><i class="fab fa-whatsapp" aria-hidden="true"></i><strong>meta</strong><span>whatsapp cloud api</span></div>
+                  </div>
+                </div>
+
+                <div class="arch__zone arch__zone--aws">
+                  <p class="arch__zone-title"><i class="fab fa-aws" aria-hidden="true"></i> aws · entrada dos eventos de pagamento</p>
+                  <ol class="pipeline">
+                    <li><i class="fas fa-qrcode" aria-hidden="true"></i><div><strong>openpix</strong><span>webhook de cobrança paga</span></div></li>
+                    <li><i class="fas fa-door-open" aria-hidden="true"></i><div><strong>api gateway</strong><span>http api com limite de taxa</span></div></li>
+                    <li><i class="fas fa-signature" aria-hidden="true"></i><div><strong>lambda webhook</strong><span>valida a assinatura rsa-sha256</span></div></li>
+                    <li><i class="fas fa-layer-group" aria-hidden="true"></i><div><strong>sqs</strong><span>dlq após 5 tentativas</span></div></li>
+                    <li><i class="fas fa-fingerprint" aria-hidden="true"></i><div><strong>lambda consumer</strong><span>assina com hmac-sha256</span></div></li>
+                    <li><i class="fas fa-server" aria-hidden="true"></i><div><strong>backend</strong><span>endpoint interno, só com hmac válido</span></div></li>
+                  </ol>
+                  <p class="arch__note">infraestrutura declarada em aws sam e validada no ci; o deploy do ambiente de homologação ainda é uma etapa pendente.</p>
+                </div>
+              </figure>
+              <p class="tabs__caption">o github actions executa o ci e um keep-alive do backend; nenhum workflow faz deploy.</p>
+            </div>
+
+            <!-- backend -->
+            <div class="tabs__panel" role="tabpanel" id="panel-backend" aria-labelledby="tab-backend" tabindex="0">
+              <h3 class="tabs__heading">módulos do backend</h3>
+              <figure class="layers" aria-label="backend em camadas: entrada com controllers rest, websocket e filtros; módulos auth, menu, order, payment e health; integrações por portas para gateway de pagamento, envio de whatsapp e publicação de eventos; repositórios spring data e mongotemplate">
+                <div class="layers__band">
+                  <p class="layers__label">entrada</p>
+                  <div class="arch__row arch__row--3">
+                    <div class="node"><strong>controllers rest</strong><span>só traduzem http, sem regra de negócio</span></div>
+                    <div class="node"><strong>websocket + interceptor stomp</strong><span>autoriza connect e subscribe</span></div>
+                    <div class="node"><strong>filtros</strong><span>jwt, hmac interno, limite de taxa, tamanho de corpo, warm-up</span></div>
+                  </div>
+                </div>
+                <div class="layers__band layers__band--core">
+                  <p class="layers__label">módulos de negócio</p>
+                  <div class="arch__row arch__row--4">
+                    <div class="node"><strong>auth</strong><span>cadastro, login, jwt e aprovação de contas</span></div>
+                    <div class="node"><strong>menu</strong><span>cardápio somente leitura</span></div>
+                    <div class="node"><strong>order</strong><span>pedido, status, cronômetro, tempo real e whatsapp</span></div>
+                    <div class="node"><strong>payment</strong><span>pix online, reserva, confirmação e recuperação</span></div>
+                  </div>
+                  <ul class="layers__deps">
+                    <li><code>order</code> → <code>menu</code>: itens e preços</li>
+                    <li><code>order</code> → <code>payment</code>: disponibilidade do online</li>
+                    <li><code>payment</code> → <code>order</code>: confirma e libera o pedido</li>
+                  </ul>
+                </div>
+                <div class="layers__band">
+                  <p class="layers__label">integrações (portas e adaptadores)</p>
+                  <div class="arch__row arch__row--3">
+                    <div class="node"><strong>paymentgateway</strong><span>openpix; simulado só em dev e teste</span></div>
+                    <div class="node"><strong>whatsappmessagesender</strong><span>cloud api ou desligado</span></div>
+                    <div class="node"><strong>ordereventpublisher</strong><span>broker stomp</span></div>
+                  </div>
+                </div>
+                <div class="layers__band">
+                  <p class="layers__label">persistência e suporte</p>
+                  <div class="arch__row arch__row--2">
+                    <div class="node"><strong>repositórios spring data + mongotemplate</strong><span>atualizações condicionais onde é preciso atomicidade</span></div>
+                    <div class="node"><strong>shared</strong><span>tratamento global de exceções, erro padronizado e mascaramento de logs</span></div>
+                  </div>
+                </div>
+              </figure>
+              <p class="tabs__caption">não é uma clean architecture formal: portas e adaptadores explícitos aparecem apenas nas integrações externas, onde trocar o fornecedor é um requisito real. dentro de cada módulo há um caso de uso por operação, e as transições permitidas vivem nos próprios enums de status.</p>
+            </div>
+
+            <!-- pedido e tempo real -->
+            <div class="tabs__panel" role="tabpanel" id="panel-pedido" aria-labelledby="tab-pedido" tabindex="0">
+              <h3 class="tabs__heading">pedido no balcão e comunicação em tempo real</h3>
+              <ol class="flow">
+                <li><span class="flow__who">customer app → backend</span><p>busca cardápio, acompanhamentos, extras e bebidas pela api.</p></li>
+                <li><span class="flow__who">customer app → backend</span><p>envia o pedido com uma chave de idempotência: toque duplo ou nova tentativa devolve o mesmo pedido.</p></li>
+                <li><span class="flow__who">backend</span><p>valida horário de retirada (11:00 às 15:30, fuso de são paulo), itens ativos e telefone para viagem; copia os preços do cardápio e recalcula o total.</p></li>
+                <li><span class="flow__who">backend → mongodb</span><p>grava o pedido como <code>RECEIVED</code>, com código gerado por <code>SecureRandom</code>. nenhuma cobrança é criada.</p></li>
+                <li><span class="flow__who">backend → broker stomp</span><p>publica em <code>/topic/kitchen-orders</code>; o ticket aparece em aguardando com “cobrar no balcão”.</p></li>
+                <li><span class="flow__who">customer app ← broker</span><p>assina o tópico do próprio pedido e passa a receber cada mudança de status.</p></li>
+                <li><span class="flow__who">kitchen dashboard → backend</span><p>a cozinha move para <code>PREPARING</code> e <code>READY</code>; o cliente vê a mudança no celular.</p></li>
+              </ol>
+              <div class="cs-cards cs-cards--3 cs-cards--tight">
+                <div class="cs-card"><h4>autorização no stomp</h4><p>o tópico da cozinha exige sessão autenticada com papel kitchen ou owner; envio a partir do navegador é recusado.</p></div>
+                <div class="cs-card"><h4>sessão que expira</h4><p>a validade do jwt fica guardada na sessão: quando o token vence, o websocket para de entregar mensagens.</p></div>
+                <div class="cs-card"><h4>recuperação</h4><p>reconexão com espera crescente, duas leituras da lista ao conectar e ressincronização a cada 60 s.</p></div>
+              </div>
+              <p class="tabs__caption">por que websocket: a cozinha precisa ver o pedido no instante em que ele é feito, e o volume é pequeno. consultar a api a cada poucos segundos atrasaria o ticket e geraria tráfego constante.</p>
+            </div>
+
+            <!-- pix -->
+            <div class="tabs__panel" role="tabpanel" id="panel-pix" aria-labelledby="tab-pix" tabindex="0">
+              <h3 class="tabs__heading">fluxo do pix copia e cola</h3>
+              <ol class="flow">
+                <li><span class="flow__who">customer app → backend</span><p>cria o pedido online; ele nasce <code>PENDING_PAYMENT</code>, fora da cozinha.</p></li>
+                <li><span class="flow__who">backend → mongodb</span><p>reserva o pagamento como <code>CREATED</code> antes de chamar o provedor.</p></li>
+                <li><span class="flow__who">backend → openpix</span><p>cria a cobrança e devolve ao app o código copia e cola e o prazo, sem url de checkout.</p></li>
+                <li><span class="flow__who">cliente → banco</span><p>paga no app do banco com o código copiado.</p></li>
+                <li><span class="flow__who">openpix → api gateway → lambda</span><p>o webhook chega com o corpo bruto; a lambda valida a assinatura rsa-sha256 com a chave pública do provedor.</p></li>
+                <li><span class="flow__who">lambda → sqs → lambda</span><p>o evento normalizado entra na fila, com até 5 tentativas antes da dlq.</p></li>
+                <li><span class="flow__who">lambda consumer → backend</span><p>entrega o evento assinado com hmac-sha256; o backend confere a assinatura e uma janela de 60 s.</p></li>
+                <li><span class="flow__who">backend → openpix</span><p>consulta a cobrança e confere referência, valor e moeda. o evento é só um gatilho.</p></li>
+                <li><span class="flow__who">backend → mongodb</span><p>marca <code>PAID</code> de forma idempotente e muda o pedido para <code>RECEIVED</code> uma única vez, por atualização condicional.</p></li>
+                <li><span class="flow__who">backend → cozinha e cliente</span><p>o ticket chega ao quadro como “pago online · pix” e o celular do cliente sai da tela do pix.</p></li>
+              </ol>
+              <p class="case__note"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+                <span>fluxo implementado e coberto por testes com o provedor simulado. em produção o pix online está desligado: a ativação depende da homologação com openpix e aws.</span>
+              </p>
+            </div>
+
+            <!-- estados -->
+            <div class="tabs__panel" role="tabpanel" id="panel-estados" aria-labelledby="tab-estados" tabindex="0">
+              <h3 class="tabs__heading">ciclo do pedido e ciclo financeiro, separados</h3>
+              <div class="states">
+                <p class="states__label">pedido</p>
+                <ul class="states__row">
+                  <li class="state state--muted">PENDING_PAYMENT<small>online com pix</small></li>
+                  <li class="state">RECEIVED<small>balcão entra aqui</small></li>
+                  <li class="state">PREPARING</li>
+                  <li class="state">READY</li>
+                  <li class="state state--ok">DELIVERED</li>
+                </ul>
+                <p class="states__side">até <code>PREPARING</code>, o pedido também pode ir para <span class="state state--bad state--inline">CANCELLED</span></p>
+              </div>
+              <div class="states">
+                <p class="states__label">pagamento online</p>
+                <ul class="states__row">
+                  <li class="state state--muted">CREATED<small>reserva gravada</small></li>
+                  <li class="state">PENDING<small>cobrança criada</small></li>
+                  <li class="state state--ok">PAID<small>confirmado no provedor</small></li>
+                  <li class="state state--muted">REFUNDED</li>
+                </ul>
+                <p class="states__side">saídas sem pagamento: <span class="state state--bad state--inline">EXPIRED</span> <span class="state state--bad state--inline">FAILED</span> <span class="state state--bad state--inline">CANCELLED</span></p>
+              </div>
+              <p class="tabs__caption">um pedido de balcão nunca tem documento de pagamento. um <code>PAID</code> que chega depois de um pagamento já encerrado não reabre nada: é registrado como anomalia para revisão.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 7 · STACK ==================== -->
+        <section class="cs-section" id="stack">
+          <p class="eyebrow" data-reveal><span>06</span> stack tecnológica</p>
+          <h2 class="title" data-split>o que foi usado <em>e por quê</em></h2>
+
+          <div class="cs-cards cs-cards--2" data-stagger>
+            <article class="cs-card card stack__group" data-reveal data-spot>
+              <h3 class="stack__title"><i class="fas fa-server" aria-hidden="true"></i> backend</h3>
+              <ul class="chips"><li class="chip">java 21</li><li class="chip">spring boot 3.5</li><li class="chip">spring security 6.5</li><li class="chip">spring data mongodb</li><li class="chip">websocket + stomp</li><li class="chip">spring validation</li><li class="chip">actuator</li><li class="chip">jjwt</li><li class="chip">mapstruct</li><li class="chip">springdoc-openapi</li><li class="chip">maven</li></ul>
+            </article>
+            <article class="cs-card card stack__group" data-reveal data-spot>
+              <h3 class="stack__title"><i class="fas fa-display" aria-hidden="true"></i> frontends</h3>
+              <ul class="chips"><li class="chip">html5</li><li class="chip">css3</li><li class="chip">javascript (es modules)</li><li class="chip">cliente stomp próprio</li><li class="chip">sem framework</li><li class="chip">sem bundler</li></ul>
+            </article>
+            <article class="cs-card card stack__group" data-reveal data-spot>
+              <h3 class="stack__title"><i class="fas fa-cloud" aria-hidden="true"></i> integrações e infraestrutura</h3>
+              <ul class="chips"><li class="chip">mongodb atlas</li><li class="chip">openpix</li><li class="chip">aws api gateway</li><li class="chip">aws lambda (node.js 22, typescript)</li><li class="chip">sqs + dlq</li><li class="chip">aws sam</li><li class="chip">cloudwatch</li><li class="chip">sns</li><li class="chip">whatsapp cloud api</li><li class="chip">docker</li><li class="chip">render</li><li class="chip">github actions</li></ul>
+            </article>
+            <article class="cs-card card stack__group" data-reveal data-spot>
+              <h3 class="stack__title"><i class="fas fa-vial" aria-hidden="true"></i> testes</h3>
+              <ul class="chips"><li class="chip">junit 5</li><li class="chip">mockito</li><li class="chip">mockmvc</li><li class="chip">mongodb 7 em contêiner</li><li class="chip">jest</li><li class="chip">jsdom</li><li class="chip">e2e em chromium</li><li class="chip">axe-core</li><li class="chip">cfn-lint</li></ul>
+            </article>
+          </div>
+
+          <div class="cs-cards cs-cards--3 cs-cards--tight" data-reveal>
+            <div class="cs-card"><h4>por que mongodb</h4><p>o pedido é um documento: itens, preços copiados, consentimento e status ficam juntos e são lidos juntos. as garantias vêm de índices únicos e atualizações condicionais atômicas.</p></div>
+            <div class="cs-card"><h4>por que frontends sem build</h4><p>custo zero de hospedagem e nenhum framework para manter em um sistema operado por um restaurante pequeno.</p></div>
+            <div class="cs-card"><h4>por que a fila na aws</h4><p>o backend gratuito hiberna; a fila absorve o webhook financeiro e tenta de novo até o backend acordar, sem perder o evento.</p></div>
+          </div>
+        </section>
+
+        <!-- ==================== 8 · INTEGRAÇÕES E INFRA ==================== -->
+        <section class="cs-section" id="infra">
+          <p class="eyebrow" data-reveal><span>07</span> integrações e infraestrutura</p>
+          <h2 class="title" data-split>do pull request <em>à produção</em></h2>
+
+          <figure class="cicd" data-reveal aria-label="esteira: branch de trabalho, pull request, cinco jobs de ci, revisão e aprovação, merge na master e publicação pela render, seguida de smoke pós-deploy">
+            <ol class="cicd__steps">
+              <li><strong>branch</strong><span>trabalho isolado</span></li>
+              <li><strong>pull request</strong><span>dispara o ci</span></li>
+              <li class="cicd__jobs">
+                <strong>ci · github actions</strong>
+                <ul>
+                  <li>suíte completa: junit + mongodb 7 + smoke http no perfil de produção</li>
+                  <li>integração da reserva de pagamento com mongodb</li>
+                  <li>quatro frontends e duas lambdas</li>
+                  <li>infraestrutura: cfn-lint + sam build + smoke</li>
+                  <li>e2e local: stack completa + chromium</li>
+                </ul>
+              </li>
+              <li><strong>revisão</strong><span>aprovação do responsável</span></li>
+              <li><strong>merge na master</strong><span>ci roda de novo</span></li>
+              <li><strong>render</strong><span>publica backend e sites; smoke pós-deploy</span></li>
+            </ol>
+          </figure>
+
+          <div class="cs-cards cs-cards--3" data-stagger>
+            <div class="cs-card card" data-reveal data-spot><i class="fab fa-docker" aria-hidden="true"></i><h3>docker</h3><p>build em duas etapas, imagem final jre alpine, usuário sem privilégios e healthcheck.</p></div>
+            <div class="cs-card card" data-reveal data-spot><i class="fas fa-rocket" aria-hidden="true"></i><h3>render</h3><p>backend como web service docker com health check; quatro static sites, cada um publicado da própria pasta. blueprint separado para homologação.</p></div>
+            <div class="cs-card card" data-reveal data-spot><i class="fas fa-heart-pulse" aria-hidden="true"></i><h3>keep-alive e warm-up</h3><p>o plano gratuito hiberna o backend: workflows mantêm a aplicação acordada no horário do restaurante e os frontends tratam o backend iniciando.</p></div>
+            <div class="cs-card card" data-reveal data-spot><i class="fab fa-aws" aria-hidden="true"></i><h3>aws como código</h3><p>http api, duas lambdas, fila com dlq e alarmes declarados em aws sam; publicação manual e separada do ci.</p></div>
+            <div class="cs-card card" data-reveal data-spot><i class="fas fa-bell" aria-hidden="true"></i><h3>alarmes</h3><p>mensagem na dlq, erro 5xx no webhook, hmac recusado pelo backend e evento parado há mais de 10 minutos.</p></div>
+            <div class="cs-card card" data-reveal data-spot><i class="fas fa-sliders" aria-hidden="true"></i><h3>configuração</h3><p>todos os segredos vêm de variáveis de ambiente, sem valor padrão; o perfil de produção não carrega segredos no código.</p></div>
+          </div>
+        </section>
+
+        <!-- ==================== 9 · SEGURANÇA ==================== -->
+        <section class="cs-section" id="seguranca">
+          <p class="eyebrow" data-reveal><span>08</span> segurança e confiabilidade</p>
+          <h2 class="title" data-split>ameaça por ameaça, <em>falha por falha</em></h2>
+
+          <div class="threats" data-reveal>
+            <div class="threats__row threats__row--head"><span>ameaça</span><span>proteção</span></div>
+            <div class="threats__row"><span>pedido duplicado por toque duplo ou nova tentativa</span><span>chave de idempotência + índice único; a mesma chave com outro conteúdo é recusada</span></div>
+            <div class="threats__row"><span>cobrança pix duplicada</span><span>reserva gravada antes do provedor, índice único parcial por pedido e quarentena em caso de dúvida</span></div>
+            <div class="threats__row"><span>evento de pagamento falso</span><span>rsa-sha256 na lambda, hmac-sha256 no backend e consulta ao provedor antes de marcar como pago</span></div>
+            <div class="threats__row"><span>replay do evento interno</span><span>janela de 60 s no timestamp e efeito idempotente por evento do provedor</span></div>
+            <div class="threats__row"><span>liberação duplicada na cozinha</span><span>atualização condicional de pendente para recebido</span></div>
+            <div class="threats__row"><span>força bruta no login</span><span>limite de tentativas por e-mail e total por minuto; falha sempre responde 401 genérico</span></div>
+            <div class="threats__row"><span>varredura de códigos de pedido</span><span>código aleatório de 8 caracteres e no máximo 3 assinaturas por sessão stomp</span></div>
+            <div class="threats__row"><span>token roubado na cozinha</span><span>jwt de 1 hora; o websocket encerra a sessão quando o token vence</span></div>
+            <div class="threats__row"><span>origem não autorizada e script injetado</span><span>cors restrito às origens configuradas, cabeçalhos de segurança e csp em cada frontend</span></div>
+            <div class="threats__row"><span>dados pessoais em logs</span><span>e-mails mascarados, código do pedido mascarado e telefone nunca registrado</span></div>
+          </div>
+
+          <h3 class="cs-subtitle" data-reveal>quando algo falha</h3>
+          <div class="cs-cards cs-cards--2" data-stagger>
+            <div class="cs-card card" data-reveal data-spot><h3>timeout ao criar a cobrança</h3><p>a reserva fica em quarentena e o sistema não chama o provedor de novo, para nunca cobrar duas vezes. a resolução é manual, por um runner de operação que só escreve com confirmação explícita.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>backend fora do ar</h3><p>a fila tenta de novo; depois de 5 falhas o evento vai para a dlq e dispara alarme. corrigida a causa, o evento é reenviado.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>webhook que nunca chega</h3><p>o cliente com a tela do pix aberta força a reconciliação com o provedor; um agendador opcional faz o mesmo.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>websocket ou broker em queda</h3><p>o pedido continua gravado; a cozinha reconecta sozinha e o recupera na ressincronização.</p></div>
+          </div>
+        </section>
+
+        <!-- ==================== 10 · QUALIDADE ==================== -->
+        <section class="cs-section" id="qualidade">
+          <p class="eyebrow" data-reveal><span>09</span> qualidade de software e testes</p>
+          <h2 class="title" data-split><em>2.410</em> testes, nenhuma falha</h2>
+          <p class="section__sub" data-reveal>
+            resultado do ci na master em 14/12/2026, commit
+            <a class="cs-link" href="https://github.com/GuilhermeDoSantoss/pedacinhos-de-maria/commit/55c91ca" target="_blank" rel="noopener">55c91ca</a>
+            (<a class="cs-link" href="https://github.com/GuilhermeDoSantoss/pedacinhos-de-maria/actions/runs/49189580977" target="_blank" rel="noopener">execução</a>).
+          </p>
+
+          <ul class="suites" data-reveal>
+            <li style="--w:100%"><span class="suites__name">backend java <small>junit 5, mockito, mockmvc e integração</small></span><span class="suites__count" data-count="1615">1.615</span></li>
+            <li style="--w:15.5%"><span class="suites__name">kitchen dashboard</span><span class="suites__count" data-count="250">250</span></li>
+            <li style="--w:11.6%"><span class="suites__name">customer app</span><span class="suites__count" data-count="187">187</span></li>
+            <li style="--w:5.2%"><span class="suites__name">lambda webhook <small>jest, rsa-sha256</small></span><span class="suites__count" data-count="84">84</span></li>
+            <li style="--w:5%"><span class="suites__name">lambda consumer <small>jest, hmac</small></span><span class="suites__count" data-count="81">81</span></li>
+            <li style="--w:4.8%"><span class="suites__name">e2e local <small>stack completa + chromium</small></span><span class="suites__count" data-count="77">77</span></li>
+            <li style="--w:3.7%"><span class="suites__name">admin</span><span class="suites__count" data-count="59">59</span></li>
+            <li style="--w:1.7%"><span class="suites__name">landing page</span><span class="suites__count" data-count="27">27</span></li>
+            <li style="--w:1%"><span class="suites__name">imports e favicons dos frontends</span><span class="suites__count" data-count="16">16</span></li>
+            <li style="--w:0.9%"><span class="suites__name">reserva de pagamento <small>integração com mongodb</small></span><span class="suites__count" data-count="14">14</span></li>
+          </ul>
+
+          <h3 class="cs-subtitle" data-reveal>o que o e2e cobre</h3>
+          <div class="cs-cards cs-cards--3 cs-cards--tight" data-reveal>
+            <div class="cs-card"><h4>balcão nas quatro formas</h4><p>gravado como recebido, entregue à cozinha pelo stomp em até 5 s, sem documento de pagamento e sem chamada ao provedor.</p></div>
+            <div class="cs-card"><h4>online</h4><p>recusado com dinheiro, crédito ou débito; com pix nasce pendente, fora da cozinha.</p></div>
+            <div class="cs-card"><h4>horário</h4><p>com o relógio simulado, 15:30 é aceito e 15:31, 10:59 e 23:59 são recusados.</p></div>
+            <div class="cs-card"><h4>pagamento</h4><p>eventos duplicados, webhook sem assinatura ou adulterado, hmac errado, replay, timeout, dlq, reconciliação e quarentena.</p></div>
+            <div class="cs-card"><h4>navegador</h4><p>pedido completo no celular, queda e volta do websocket, sessão vencida, pedido só com o teclado e acessibilidade com axe-core.</p></div>
+            <div class="cs-card"><h4>logs</h4><p>auditoria de segredos e dados pessoais nos logs gerados durante a suíte.</p></div>
+          </div>
+          <p class="case__note" data-reveal><i class="fas fa-circle-info" aria-hidden="true"></i>
+            <span><strong>teste local não é homologação.</strong> nenhuma suíte automatizada cria cobrança real ou envia mensagem real; a homologação com os serviços externos é uma etapa manual.</span>
+          </p>
+        </section>
+
+        <!-- ==================== 11 · DECISÕES E DESAFIOS ==================== -->
+        <section class="cs-section" id="decisoes">
+          <p class="eyebrow" data-reveal><span>10</span> desafios técnicos e decisões de engenharia</p>
+          <h2 class="title" data-split>decisões <em>e trade-offs</em></h2>
+          <p class="section__sub" data-reveal>as decisões estão registradas em adrs no repositório. abaixo, as que mais moldaram o sistema.</p>
+
+          <div class="decisions" data-stagger>
+            <details class="decision card" data-reveal open>
+              <summary><span>monólito modular em um único spring boot</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+              <dl><div><dt>problema</dt><dd>um restaurante com equipe pequena precisa de um sistema confiável e barato.</dd></div><div><dt>trade-off</dt><dd>escala só como um todo; os módulos não são publicados separadamente.</dd></div><div><dt>resultado</dt><dd>um deploy, uma base de código, consultas simples; os limites entre módulos ficam no código.</dd></div></dl>
+            </details>
+            <details class="decision card" data-reveal>
+              <summary><span>online só chega à cozinha com confirmação validada</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+              <dl><div><dt>problema</dt><dd>pedido pago online não pode ser preparado de graça.</dd></div><div><dt>trade-off</dt><dd>o cliente espera alguns segundos até a confirmação.</dd></div><div><dt>resultado</dt><dd>nenhum pedido online é preparado sem pagamento confirmado no provedor.</dd></div></dl>
+            </details>
+            <details class="decision card" data-reveal>
+              <summary><span>reserva antes do provedor e quarentena</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+              <dl><div><dt>problema</dt><dd>timeout na criação da cobrança deixa dúvida se o pix foi criado.</dd></div><div><dt>trade-off</dt><dd>a dúvida exige ação manual.</dd></div><div><dt>resultado</dt><dd>o cliente nunca é cobrado duas vezes pelo mesmo pedido.</dd></div></dl>
+            </details>
+            <details class="decision card" data-reveal>
+              <summary><span>fila padrão, com idempotência no backend</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+              <dl><div><dt>problema</dt><dd>eventos de pagamento chegam repetidos e fora de ordem.</dd></div><div><dt>trade-off</dt><dd>mais consultas ao provedor.</dd></div><div><dt>resultado</dt><dd>o estado final reflete o provedor, não a ordem de chegada dos eventos.</dd></div></dl>
+            </details>
+            <details class="decision card" data-reveal>
+              <summary><span>balcão não depende de pagamento online</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+              <dl><div><dt>problema</dt><dd>o pagamento no restaurante sempre funcionou e não pode parar.</dd></div><div><dt>trade-off</dt><dd>o sistema não sabe se o cliente pagou no balcão.</dd></div><div><dt>resultado</dt><dd>se o provedor ou a aws falharem, o restaurante continua vendendo.</dd></div></dl>
+            </details>
+            <details class="decision card" data-reveal>
+              <summary><span>customer app sem login</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+              <dl><div><dt>problema</dt><dd>o cliente não deve precisar de conta para pedir.</dd></div><div><dt>trade-off</dt><dd>quem tem o código do pedido vê o status.</dd></div><div><dt>resultado</dt><dd>pedido em poucos toques; código aleatório e limite de assinaturas contra varredura.</dd></div></dl>
+            </details>
+          </div>
+
+          <h3 class="cs-subtitle" data-reveal>desafios enfrentados</h3>
+          <div class="cs-cards cs-cards--2" data-stagger>
+            <div class="cs-card card" data-reveal data-spot><h3>pedido que sumia do quadro</h3><p>um teste e2e intermitente mostrou que, se o pedido fosse liberado no instante em que a cozinha conectava, ele não aparecia: a leitura http chegava antes da assinatura do websocket estar ativa. a solução foi uma segunda leitura de confirmação.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>fuso horário na retirada</h3><p>o servidor roda em utc e a regra é em horário de são paulo; a comparação direta recusava horários válidos. a correção lê o relógio no fuso do restaurante.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>cold start da render</h3><p>o backend gratuito hiberna e o primeiro pedido do dia esperava a aplicação subir. o backend responde 503 com retry-after durante o aquecimento, os frontends avisam e tentam de novo e um keep-alive cobre o horário de funcionamento.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>carregamento infinito em produção</h3><p>um import quebrado em um módulo es fazia o customer app nunca sair de “carregando cardápio”. além da correção, um teste resolve todos os imports e arquivos referenciados pelos quatro frontends.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>401 em vez de 403</h3><p>o filtro anônimo padrão do spring security fazia uma requisição sem token parecer “sem permissão”. desligá-lo deu a resposta correta.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>cobrança duplicada em timeout</h3><p>o desenho da reserva com quarentena saiu da pergunta: o que acontece se o provedor demorar 30 s e o cliente tentar de novo?</p></div>
+          </div>
+        </section>
+
+        <!-- ==================== 12 · ESTADO ATUAL E LINKS ==================== -->
+        <section class="cs-section" id="estado">
+          <p class="eyebrow" data-reveal><span>11</span> estado atual</p>
+          <h2 class="title" data-split>o que está <em>no ar</em> e o que falta</h2>
+
+          <div class="status" data-stagger>
+            <article class="status__col card" data-reveal data-spot>
+              <span class="pill pill--live"><span class="badge__dot" aria-hidden="true"></span> em produção</span>
+              <ul class="highlights highlights--single">
+                <li>os quatro sites e o backend publicados na render</li>
+                <li>pedidos no balcão, do cardápio ao quadro da cozinha</li>
+              </ul>
+            </article>
+            <article class="status__col card" data-reveal data-spot>
+              <span class="pill pill--accent">implementado e testado</span>
+              <ul class="highlights highlights--single">
+                <li>fluxo pix copia e cola completo, com provedor simulado</li>
+                <li>aviso por whatsapp com consentimento e recusa, com a api simulada</li>
+                <li>infraestrutura aws declarada e validada no ci</li>
+              </ul>
+            </article>
+            <article class="status__col card" data-reveal data-spot>
+              <span class="pill">pendente de homologação</span>
+              <ul class="highlights highlights--single">
+                <li>conta sandbox da openpix e deploy do ambiente aws</li>
+                <li>conta, número e modelo de mensagem na meta</li>
+                <li>pix real em produção, só depois da homologação completa</li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="cs-cta card" data-reveal data-spot>
+            <div>
+              <h3>quer ver por dentro?</h3>
+              <p>o repositório traz o código, os adrs, as regras de pagamento e o roteiro de homologação.</p>
+            </div>
+            <div class="case__links">
+              <a href="https://github.com/GuilhermeDoSantoss/pedacinhos-de-maria" target="_blank" rel="noopener" class="btn btn--primary" data-magnetic><i class="fab fa-github" aria-hidden="true"></i> <span>repositório</span></a>
+              <a href="https://pedacinhos-de-maria.onrender.com/" target="_blank" rel="noopener" class="btn btn--ghost"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> <span>sistema publicado</span></a>
+              <a href="https://www.linkedin.com/feed/update/urn:li:activity:7496344069170888704/" target="_blank" rel="noopener" class="btn btn--ghost"><i class="fas fa-circle-play" aria-hidden="true"></i> <span>vídeo explicativo</span></a>
+              <a href="index.html#contact" class="btn btn--ghost"><span>falar comigo</span> <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer__wordmark" aria-hidden="true">guilherme dos santos<span>.</span></p>
+      <div class="footer__row">
+        <p>© 2026 guilherme dos santos - engenheiro de software</p>
+        <nav class="footer__links" aria-label="redes">
+          <a href="https://github.com/GuilhermeDoSantoss" target="_blank" rel="noopener" aria-label="github"><i class="fab fa-github" aria-hidden="true"></i></a>
+          <a href="https://www.linkedin.com/in/guilhermedevjava/" target="_blank" rel="noopener" aria-label="linkedin"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+          <a href="#main" class="footer__top" aria-label="voltar ao topo"><i class="fas fa-arrow-up" aria-hidden="true"></i></a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js?v=3" defer></script>
+</body>
+</html>
