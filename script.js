@@ -651,6 +651,90 @@
     });
   }
 
+  // ---------- player dos cenários da saga (estudo de caso do saga commerce) ----------
+  // Cada <li> descreve um passo: data-actor (serviço ativo), data-event (evento no Kafka) e
+  // os estados de pedido, reserva e pagamento (data-order, data-reservation, data-payment),
+  // cada um com o tom opcional data-*-tone. Sem JS a lista continua legível por inteiro.
+  function initSagaPlayer() {
+    const STEP_MS = 2200;
+    $$('[data-saga-player]').forEach((player) => {
+      const steps = $$('.sp-steps > li', player);
+      if (!steps.length) return;
+      const nodes  = $$('[data-node]', player);
+      const states = { order: $('[data-state="order"]', player), reservation: $('[data-state="reservation"]', player), payment: $('[data-state="payment"]', player) };
+      const bus    = $('.sp-bus__event', player);
+      const count  = $('.sp-count', player);
+      const play   = $('[data-sp="play"]', player);
+      let index = 0, timer = null, touched = false;
+
+      const stateAt = (key, upTo) => {
+        for (let k = upTo; k >= 0; k -= 1) {
+          const value = steps[k].dataset[key];
+          if (value) return { value, tone: steps[k].dataset[`${key}Tone`] || '' };
+        }
+        return { value: '—', tone: '' };
+      };
+
+      const show = (i) => {
+        index = clamp(i, 0, steps.length - 1);
+        const step = steps[index];
+        steps.forEach((s, k) => { s.classList.toggle('is-active', k === index); s.classList.toggle('is-done', k < index); });
+        nodes.forEach((n) => n.classList.toggle('is-active', n.dataset.node === step.dataset.actor));
+        Object.entries(states).forEach(([key, el]) => {
+          if (!el) return;
+          const { value, tone } = stateAt(key, index);
+          if (el.textContent !== value) {
+            el.textContent = value;
+            el.classList.remove('is-changed'); void el.offsetWidth; el.classList.add('is-changed');
+          }
+          if (tone) el.dataset.tone = tone; else delete el.dataset.tone;
+        });
+        if (bus) {
+          bus.textContent = step.dataset.event || '';
+          bus.dataset.tone = step.dataset.eventTone || 'ok';
+          bus.classList.remove('is-moving');
+          if (step.dataset.event && !reducedMotion) {
+            bus.style.setProperty('--w', `${bus.offsetWidth}px`);
+            void bus.offsetWidth; bus.classList.add('is-moving');
+          }
+        }
+        if (count) count.textContent = `passo ${index + 1} de ${steps.length}`;
+      };
+
+      const setPlaying = (on) => {
+        clearInterval(timer); timer = null;
+        if (on) {
+          if (index >= steps.length - 1) show(0);
+          timer = setInterval(() => { if (index >= steps.length - 1) setPlaying(false); else show(index + 1); }, STEP_MS);
+        }
+        if (play) {
+          play.setAttribute('aria-pressed', String(on));
+          $('span', play).textContent = on ? 'pausar' : 'reproduzir';
+          $('i', play).className = on ? 'fas fa-pause' : 'fas fa-play';
+        }
+      };
+
+      // qualquer interação manual desliga a reprodução automática deste player
+      const manual = (fn) => () => { touched = true; setPlaying(false); fn(); };
+      steps.forEach((step, k) => $('button', step)?.addEventListener('click', manual(() => show(k))));
+      $('[data-sp="prev"]', player)?.addEventListener('click', manual(() => show(index - 1)));
+      $('[data-sp="next"]', player)?.addEventListener('click', manual(() => show(index + 1)));
+      play?.addEventListener('click', () => { const on = !timer; touched = true; setPlaying(on); });
+
+      // reproduz sozinho enquanto está na tela e pausa quando sai (inclusive ao trocar de aba);
+      // ao voltar, retoma de onde parou até o último passo, salvo se o visitante já interagiu
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) { setPlaying(false); return; }
+          if (!touched && !reducedMotion && index < steps.length - 1) setPlaying(true);
+        }, { threshold: 0.2 }).observe(player);
+      }
+
+      player.classList.add('is-ready');
+      show(0);
+    });
+  }
+
   // ---------- retrato: fallback caso a imagem não carregue ----------
   function initPortrait() {
     const portrait = $('.portrait');
@@ -683,6 +767,7 @@
     initVideo();
     initTabs();
     initToc();
+    initSagaPlayer();
     initPortrait();
   }
 
