@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
+  <title id="t">guilherme dos santos</title>
+  <!-- Monograma GS: o traço horizontal é ao mesmo tempo a barra do G e a espinha do S,
+       uma única conexão entre as duas letras. O nó ciano é o ponto da assinatura
+       "guilherme dos santos." e o ponto final de um fluxo. Moldura no gradiente do site. -->
+  <defs>
+    <linearGradient id="gs-frame" x1="4" y1="60" x2="60" y2="4" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3d7dff"/>
+      <stop offset=".55" stop-color="#9463ff"/>
+      <stop offset="1" stop-color="#22dcff"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#070a18"/>
+  <rect x="2" y="2" width="60" height="60" rx="13" fill="none" stroke="url(#gs-frame)" stroke-width="4"/>
+  <g fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30.12 21.4A12.5 12.5 0 1 0 36 32H25.5"/>
+    <path d="M36 32h9.5a6.5 6.5 0 0 1 0 13H37"/>
+    <path d="M45.5 32a6.5 6.5 0 0 1 0-13H50"/>
+  </g>
+  <circle cx="51" cy="19" r="4.6" fill="#22dcff"/>
+</svg>
