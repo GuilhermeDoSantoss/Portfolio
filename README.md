@@ -8,7 +8,8 @@ Portfólio pessoal escrito em HTML, CSS e JavaScript puros, sem framework e sem 
 Os projetos são apresentados como estudos de caso de engenharia.
 
 [![Acessar o portfólio](https://img.shields.io/badge/acessar_o_portf%C3%B3lio-3d7dff?style=for-the-badge&logo=googlechrome&logoColor=white)](https://guilhermedosantoss.github.io/Portfolio/)
-[![Estudo de caso](https://img.shields.io/badge/estudo_de_caso-9463ff?style=for-the-badge&logo=readthedocs&logoColor=white)](https://guilhermedosantoss.github.io/Portfolio/pedacinhos-de-maria.html)
+[![Estudo de caso: Pedacinhos de Maria](https://img.shields.io/badge/pedacinhos_de_maria-9463ff?style=for-the-badge&logo=readthedocs&logoColor=white)](https://guilhermedosantoss.github.io/Portfolio/pedacinhos-de-maria.html)
+[![Estudo de caso: Saga Commerce](https://img.shields.io/badge/saga_commerce-22dcff?style=for-the-badge&logo=apachekafka&logoColor=black)](https://guilhermedosantoss.github.io/Portfolio/saga-commerce.html)
 [![LinkedIn](https://img.shields.io/badge/linkedin-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/guilhermedevjava/)
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
@@ -44,12 +45,13 @@ Os projetos são apresentados como estudos de caso de engenharia.
 
 O site reúne trajetória, competências e projetos para recrutadores, tech leads e engineering managers. A proposta é mostrar o raciocínio de engenharia por trás de cada entrega, e não só a lista de tecnologias: o problema de negócio, a solução, as decisões de arquitetura e as evidências de qualidade.
 
-Ele tem duas páginas:
+Ele tem três páginas:
 
 | Página | Conteúdo |
 |---|---|
 | [`index.html`](index.html) | Apresentação, sobre, trajetória, stack, projetos e contato |
 | [`pedacinhos-de-maria.html`](pedacinhos-de-maria.html) | Estudo de caso completo do sistema Pedacinhos de Maria, com vídeo demonstrativo e diagramas de arquitetura |
+| [`saga-commerce.html`](saga-commerce.html) | Estudo de caso de sistemas distribuídos do Saga Commerce, com vídeo demonstrativo, diagramas e simulação dos fluxos da saga |
 
 **Acesse:** <https://guilhermedosantoss.github.io/Portfolio/>
 
@@ -124,19 +126,62 @@ O estudo de caso tem onze seções. Os principais conteúdos:
 
 [Ver estudo de caso](https://guilhermedosantoss.github.io/Portfolio/pedacinhos-de-maria.html) · [Repositório](https://github.com/GuilhermeDoSantoss/pedacinhos-de-maria) · [Sistema publicado](https://pedacinhos-de-maria.onrender.com/)
 
-### 02 · Simulador de PIX
+### 02 · Saga Commerce · Distributed Order Processing
+
+Processamento distribuído de pedidos com **Saga coreografada**. Três microsserviços Java 21 (Orders, Inventory e Payments), cada um com o próprio banco (MySQL e PostgreSQL), colaboram só por eventos no Apache Kafka, sem transação global e sem orquestrador central. É um projeto de engenharia executado localmente com Docker, com pagamentos simulados.
+
+O projeto tem uma **página dedicada de estudo de caso** e um **vídeo demonstrativo** de 5 minutos, legendado, integrado ao portfólio.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/saga-hero.webp" alt="Topo do estudo de caso do Saga Commerce com indicadores do projeto" /></td>
+    <td width="50%"><img src="docs/screenshots/saga-fluxos.webp" alt="Simulação do cenário de pagamento recusado: estados de pedido, reserva e pagamento e o evento de compensação no Kafka" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Estudo de caso</sub></td>
+    <td align="center"><sub>Fluxos da saga passo a passo</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/saga-arquitetura.webp" alt="Diagrama de arquitetura: microsserviços, bancos por serviço, Kafka e pipeline de observabilidade" /></td>
+    <td width="50%"><img src="docs/screenshots/saga-observabilidade.webp" alt="Capturas reais do Jaeger, do Loki e do Grafana" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Diagramas de arquitetura</sub></td>
+    <td align="center"><sub>Observabilidade com capturas reais</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/saga-mobile.webp" alt="Versão mobile do Saga Commerce: card na home, topo do estudo de caso e player dos fluxos com o palco fixo" width="760" />
+</p>
+
+Principais conteúdos do estudo de caso:
+
+1. **Demonstração:** vídeo com capítulos clicáveis, da inicialização da stack à observabilidade.
+2. **Problema e Saga coreografada:** transações compensáveis, pivô e retriáveis, e a comparação com orquestração.
+3. **Arquitetura em quatro diagramas:** visão geral, mapa de eventos, arquitetura hexagonal com as classes reais e máquinas de estado.
+4. **Fluxos interativos:** os três desfechos (aprovado, sem estoque, recusa com compensação) reproduzidos passo a passo, com o estado de pedido, reserva e pagamento.
+5. **Confiabilidade:** Transactional Outbox, Inbox, idempotência, concorrência no estoque, retry, DLT com replay auditado e pagamentos `UNKNOWN`.
+6. **Observabilidade:** um trace por pedido no Jaeger, logs no Loki e dashboards no Grafana.
+7. **Testes, infraestrutura, decisões, metodologia por fases e desafios técnicos**, com os números do último gate registrado (550 testes, 19 de 20 cenários E2E).
+
+**Tecnologias principais:** Java 21, Spring Boot 4.2, Apache Kafka 4.3 (KRaft), MySQL, PostgreSQL, Liquibase, OpenTelemetry, Jaeger, Loki, Prometheus, Grafana, JUnit, Testcontainers, ArchUnit, Docker Compose e GitHub Actions.
+
+[Ver estudo de caso](https://guilhermedosantoss.github.io/Portfolio/saga-commerce.html) · [Repositório](https://github.com/GuilhermeDoSantoss/projeto-padrao-saga-coreagrafada)
+
+### 03 · Simulador de PIX
 
 Simulador de pagamentos instantâneos em Java e Spring Boot: autenticação JWT, idempotência com Redis, processamento assíncrono com Kafka, detecção de fraude comportamental e PostgreSQL.
 
 [Repositório](https://github.com/GuilhermeDoSantoss/pix-simulator)
 
-### 03 · Portfólio · Personal Trainer Gabriel Venancio
+### 04 · Portfólio · Personal Trainer Gabriel Venancio
 
 Site profissional para um personal trainer, com serviços, trajetória e canais de contato. Desenvolvido como freelance, em HTML, CSS e JavaScript.
 
 [Repositório](https://github.com/GuilhermeDoSantoss/portfolio.cliente.gabvenancio) · [Site](https://personal-gabriel.vercel.app/)
 
-### 04 · Inside Football · Agente Esportivo
+### 05 · Inside Football · Agente Esportivo
 
 Site institucional para um agente de futebol, com elenco de atletas, serviços e contato. Desenvolvido como freelance, em HTML, CSS e JavaScript.
 
@@ -165,7 +210,8 @@ Site institucional para um agente de futebol, com elenco de atletas, serviços e
 - **Cursor:** brilho discreto acompanhando o ponteiro.
 - **Navegação:** navbar flutuante com indicador da seção ativa, barra de progresso de leitura e menu mobile animado.
 - **Vídeo:** player em modal com controles, volume, tela cheia e capítulos. Fecha com Esc, com o botão ou com clique fora.
-- **Estudo de caso:** abas acessíveis por teclado nos diagramas, índice lateral com a seção atual destacada e blocos expansíveis para detalhes técnicos.
+- **Estudos de caso:** abas acessíveis por teclado nos diagramas, índice lateral com a seção atual destacada e blocos expansíveis para detalhes técnicos.
+- **Fluxos da saga:** player com reprodução automática enquanto está na tela, controles de passo e estados de pedido, reserva e pagamento atualizados a cada evento.
 - **Contato:** botão flutuante de WhatsApp.
 
 ### Responsividade
@@ -186,7 +232,7 @@ O layout foi validado em cinco resoluções: 390 × 844, 820 × 1180, 1366 × 76
 | Inter | Texto corrido |
 | JetBrains Mono | Rótulos, tags e informações técnicas |
 
-**Design system.** Tokens em CSS Custom Properties (cores, gradientes, raios, sombras, curvas de easing e durações) e componentes reutilizados nas duas páginas: `card`, `pill`, `chip`, `btn`, `metrics`, `video`.
+**Design system.** Tokens em CSS Custom Properties (cores, gradientes, raios, sombras, curvas de easing e durações) e componentes reutilizados nas três páginas: `card`, `pill`, `chip`, `btn`, `metrics`, `video`.
 
 **Acessibilidade.**
 
@@ -204,7 +250,7 @@ O layout foi validado em cinco resoluções: 390 × 844, 820 × 1180, 1366 × 76
 
 | Camada | Tecnologia | Finalidade |
 |---|---|---|
-| Estrutura | HTML5 | Marcação semântica das duas páginas |
+| Estrutura | HTML5 | Marcação semântica das três páginas |
 | Estilo | CSS3 | Custom Properties, Grid, Flexbox, `clamp()`, keyframes |
 | Comportamento | JavaScript (ES2020+) | Animações e interações, sem bibliotecas |
 | APIs do navegador | `IntersectionObserver`, `requestAnimationFrame`, Canvas 2D, `<dialog>` | Revelação, rolagem, partículas e modal |
@@ -223,9 +269,11 @@ Nenhuma biblioteca de animação foi adicionada (GSAP, Three.js, Lenis e afins):
 Portfolio/
 ├── index.html                  # página principal
 ├── pedacinhos-de-maria.html    # estudo de caso do Pedacinhos de Maria
+├── saga-commerce.html          # estudo de caso do Saga Commerce
 ├── styles.css                  # design system e estilos compartilhados
-├── case-study.css              # layout e diagramas exclusivos do estudo de caso
-├── script.js                   # animações e interações das duas páginas
+├── case-study.css              # layout e diagramas dos estudos de caso
+├── saga-commerce.css           # diagramas e player exclusivos do Saga Commerce
+├── script.js                   # animações e interações das três páginas
 ├── img/
 │   └── eu.jpeg                 # retrato
 ├── assets/
@@ -233,6 +281,10 @@ Portfolio/
 │       ├── demo.mp4            # vídeo demonstrativo (H.264, 1080p, fast start)
 │       ├── poster.webp         # quadro do próprio vídeo usado como capa
 │       └── tela-*.webp         # capturas das quatro aplicações
+│   └── saga-commerce/
+│       ├── demo.mp4            # vídeo demonstrativo (H.264, 1080p, fast start)
+│       ├── poster.webp         # capa do vídeo
+│       └── *.webp              # capturas reais do Jaeger, do Loki e do Grafana
 └── docs/
     └── screenshots/            # imagens usadas neste README
 ```
@@ -240,8 +292,9 @@ Portfolio/
 | Arquivo | Responsabilidade |
 |---|---|
 | `styles.css` | Tokens, reset, tipografia, componentes e seções da home. Também traz o player de vídeo e as métricas, compartilhados com o estudo de caso |
-| `case-study.css` | Índice lateral, abas, diagramas, fluxos, máquinas de estado e tabelas do estudo de caso |
-| `script.js` | Um único IIFE com funções `init*` de responsabilidade única. Cada uma tolera a ausência dos próprios elementos, então o mesmo arquivo atende as duas páginas |
+| `case-study.css` | Índice lateral, abas, diagramas, fluxos, máquinas de estado e tabelas dos estudos de caso |
+| `saga-commerce.css` | Cores por serviço, mapa de eventos, player dos cenários, diagrama hexagonal e linha do tempo de falha, carregado só pela página do Saga Commerce |
+| `script.js` | Um único IIFE com funções `init*` de responsabilidade única. Cada uma tolera a ausência dos próprios elementos, então o mesmo arquivo atende as três páginas |
 
 ---
 
@@ -259,7 +312,7 @@ Portfolio/
 
 ### Validação
 
-Durante o desenvolvimento, as duas páginas foram verificadas com Playwright (Chromium) em servidor local, nas cinco resoluções acima. Foram conferidos:
+Durante o desenvolvimento, as três páginas foram verificadas com Playwright (Chromium) em servidor local, nas cinco resoluções acima. Foram conferidos:
 
 - erros de console e recursos quebrados;
 - rolagem horizontal indevida;
