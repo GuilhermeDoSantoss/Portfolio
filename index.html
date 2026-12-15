@@ -144,7 +144,7 @@
           <dl class="hero__stats hero__anim" style="--o:5">
             <div class="stat">
               <dt class="stat__label">projetos em destaque</dt>
-              <dd class="stat__num"><span data-count="4">4</span></dd>
+              <dd class="stat__num"><span data-count="5">5</span></dd>
             </div>
             <div class="stat">
               <dt class="stat__label">de experiência</dt>
@@ -565,10 +565,90 @@
             </div>
           </article>
 
-          <!-- 02 · Simulador de Pix -->
-          <article class="case card" data-reveal data-spot>
+          <!-- 02 · Estudo de caso: sistemas distribuídos -->
+          <article class="case card case--flagship" id="saga-commerce" data-reveal data-spot>
             <div class="case__head">
               <span class="case__index" aria-hidden="true">02</span>
+              <div class="case__meta">
+                <span class="pill pill--accent">java · sistemas distribuídos</span>
+                <span class="pill">execução local</span>
+                <span class="case__year">2026</span>
+              </div>
+            </div>
+
+            <div class="case__grid">
+              <div class="case__text">
+                <h3 class="case__title">saga commerce</h3>
+                <p class="case__subtitle">processamento distribuído de pedidos com saga coreografada</p>
+
+                <dl class="case__story">
+                  <div>
+                    <dt>problema</dt>
+                    <dd>confirmar um pedido exige criar o pedido, reservar estoque e autorizar o pagamento, em três serviços com três bancos. não existe transação global, e falhas parciais, mensagens repetidas, concorrência e respostas perdidas são o caso normal.</dd>
+                  </div>
+                  <div>
+                    <dt>solução</dt>
+                    <dd>três microsserviços java 21 que só conversam por eventos no apache kafka, sem orquestrador central. cada passo é uma transação local com outbox e inbox; um pagamento recusado devolve o estoque por compensação.</dd>
+                  </div>
+                  <div>
+                    <dt>resultado</dt>
+                    <dd>os três desfechos da saga e <strong class="metric">19 de 20</strong> cenários de falha validados de ponta a ponta, com bancos e kafka reais, e um único trace por pedido atravessando os três serviços.</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <figure class="video" data-video data-src="assets/saga-commerce/demo.mp4" data-title="saga commerce · demonstração">
+                <a class="video__trigger" href="assets/saga-commerce/demo.mp4" aria-label="assistir à demonstração do saga commerce em vídeo, 5 minutos">
+                  <img src="assets/saga-commerce/poster.webp" width="1280" height="720" loading="lazy" decoding="async"
+                       alt="capa do vídeo: saga coreografada na prática, com os serviços orders, inventory e payments trocando eventos pelo apache kafka" />
+                  <span class="video__play" aria-hidden="true"><i class="fas fa-play"></i></span>
+                  <span class="video__badge" aria-hidden="true"><i class="fas fa-circle-play"></i> demonstração legendada · 5:05</span>
+                </a>
+                <figcaption class="video__caption">
+                  <strong>veja a arquitetura distribuída em funcionamento</strong>
+                  um pedido real atravessando orders, inventory e payments pelo kafka, estoque insuficiente, pagamento recusado com compensação, falha prolongada recuperada por replay auditado e o mesmo pedido no jaeger, no loki e no grafana. stack local com docker.
+                </figcaption>
+              </figure>
+            </div>
+
+            <dl class="metrics" aria-label="indicadores do projeto">
+              <div class="metric-tile"><dd><span data-count="550">550</span></dd><dt>testes automatizados no último gate, 0 falhas</dt></div>
+              <div class="metric-tile"><dd><span data-count="196">196</span></dd><dt>testes de integração com mysql, postgresql e kafka reais</dt></div>
+              <div class="metric-tile"><dd><span data-count="7">7</span></dd><dt>eventos de domínio com contrato json schema</dt></div>
+              <div class="metric-tile"><dd><span data-count="17">17</span></dd><dt>adrs com alternativas e trade-offs</dt></div>
+            </dl>
+
+            <div class="case__section">
+              <h4 class="case__label">destaques de engenharia</h4>
+              <ul class="highlights">
+                <li>saga coreografada em três bounded contexts, com database per service (mysql e postgresql)</li>
+                <li>transactional outbox com lease e fencing, e inbox transacional para efeitos idempotentes</li>
+                <li>compensação com evidência: o pedido só cancela depois que o estoque volta</li>
+                <li>sem overselling: lock pessimista, constraints e máquinas de estado testadas sob concorrência</li>
+                <li>retry com backoff, dead letter topics e replay auditado; pagamento incerto vira unknown, nunca recusa</li>
+                <li>opentelemetry, jaeger, loki, prometheus e grafana: um trace por pedido</li>
+              </ul>
+            </div>
+
+            <div class="case__footer">
+              <ul class="tags" aria-label="stack tecnológica">
+                <li>java 21</li><li>spring boot 4</li><li>apache kafka</li><li>kraft</li><li>mysql</li><li>postgresql</li><li>liquibase</li><li>ddd</li><li>hexagonal</li><li>opentelemetry</li><li>jaeger</li><li>grafana</li><li>testcontainers</li><li>archunit</li><li>docker compose</li><li>github actions</li>
+              </ul>
+              <div class="case__links">
+                <a href="saga-commerce.html" class="btn btn--sm btn--primary">
+                  <span>ver estudo de caso completo</span> <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+                <a href="https://github.com/GuilhermeDoSantoss/projeto-padrao-saga-coreagrafada" target="_blank" rel="noopener" class="btn btn--sm btn--ghost">
+                  <i class="fab fa-github" aria-hidden="true"></i> <span>github</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 03 · Simulador de Pix -->
+          <article class="case card" data-reveal data-spot>
+            <div class="case__head">
+              <span class="case__index" aria-hidden="true">03</span>
               <div class="case__meta">
                 <span class="pill pill--accent">backend · java</span>
                 <span class="case__year">2026</span>
@@ -618,12 +698,12 @@
             </div>
           </article>
 
-          <!-- 03 e 04 · Freelance -->
+          <!-- 04 e 05 · Freelance -->
           <div class="projects__pair">
 
             <article class="project card" data-reveal data-spot data-tilt>
               <div class="case__head">
-                <span class="case__index" aria-hidden="true">03</span>
+                <span class="case__index" aria-hidden="true">04</span>
                 <div class="case__meta">
                   <span class="pill pill--accent">freelance · web</span>
                   <span class="case__year">2024</span>
@@ -655,7 +735,7 @@
 
             <article class="project card" data-reveal data-spot data-tilt>
               <div class="case__head">
-                <span class="case__index" aria-hidden="true">04</span>
+                <span class="case__index" aria-hidden="true">05</span>
                 <div class="case__meta">
                   <span class="pill pill--accent">freelance · web</span>
                   <span class="case__year">2023</span>
@@ -769,7 +849,7 @@
     <span class="whatsapp-fab__tip" aria-hidden="true">vamos conversar!</span>
   </a>
 
-  <script src="script.js?v=3" defer></script>
+  <script src="script.js?v=4" defer></script>
 </body>
 </html>
 

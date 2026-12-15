@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Estudo de caso de engenharia: Saga Commerce, processamento distribuído de pedidos com Saga coreografada. Java 21, Spring Boot, Apache Kafka, Transactional Outbox e Inbox, compensações, DLT com replay auditado, OpenTelemetry e 550 testes automatizados." />
+  <meta name="author" content="Guilherme dos Santos" />
+  <meta name="theme-color" content="#05060d" />
+  <meta name="color-scheme" content="dark" />
+  <meta property="og:title" content="Saga Commerce — estudo de caso de sistemas distribuídos | Guilherme dos Santos" />
+  <meta property="og:description" content="Três microsserviços, um banco por serviço e nenhuma transação global: consistência por Saga coreografada, outbox, inbox, compensações e observabilidade distribuída." />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:url" content="https://guilhermedosantoss.github.io/Portfolio/saga-commerce.html" />
+  <meta property="og:image" content="https://guilhermedosantoss.github.io/Portfolio/assets/saga-commerce/poster.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://guilhermedosantoss.github.io/Portfolio/saga-commerce.html" />
+  <title>saga commerce - estudo de caso de sistemas distribuídos | guilherme dos santos</title>
+
+  <script>
+    document.documentElement.classList.add('js');
+    setTimeout(function () {
+      if (!window.__portfolioReady) document.documentElement.classList.remove('js');
+    }, 4000);
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" /></noscript>
+  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="case-study.css?v=1" />
+  <link rel="stylesheet" href="saga-commerce.css?v=1" />
+</head>
+<body class="case-page">
+
+  <a class="skip-link" href="#main">pular para o conteúdo</a>
+
+  <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress"></span></div>
+  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+
+  <!-- ==================== NAV ==================== -->
+  <header class="site-header" id="site-header">
+    <nav class="nav" aria-label="principal">
+      <a href="index.html" class="nav__logo" aria-label="guilherme dos santos — início">
+        <span class="nav__mark" aria-hidden="true">gs</span>
+        <span class="nav__name">guilherme dos santos<span class="dot">.</span></span>
+      </a>
+      <button class="nav__toggle" id="nav-toggle" aria-label="abrir menu" aria-expanded="false" aria-controls="nav-menu">
+        <span></span><span></span>
+      </button>
+      <div class="nav__menu" id="nav-menu">
+        <ul class="nav__links" id="nav-links">
+          <li class="nav__indicator" id="nav-indicator" aria-hidden="true"></li>
+          <li><a href="index.html#about" class="nav__link">sobre</a></li>
+          <li><a href="index.html#journey" class="nav__link">trajetória</a></li>
+          <li><a href="index.html#stack" class="nav__link">stack</a></li>
+          <li><a href="index.html#projects" class="nav__link is-active" aria-current="true">projetos</a></li>
+          <li><a href="index.html#contact" class="nav__link">contato</a></li>
+        </ul>
+        <a href="https://www.linkedin.com/in/guilhermedevjava/" target="_blank" rel="noopener" class="nav__cta">
+          fale comigo <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- ==================== APRESENTAÇÃO ==================== -->
+    <section class="cs-hero" id="overview">
+      <div class="cs-hero__bg" aria-hidden="true">
+        <div class="hero__grid"></div>
+        <div class="hero__orb hero__orb--a"></div>
+        <div class="hero__orb hero__orb--b"></div>
+      </div>
+      <div class="container">
+        <a href="index.html#saga-commerce" class="cs-back hero__anim" style="--o:0"><i class="fas fa-arrow-left" aria-hidden="true"></i> projetos</a>
+        <p class="eyebrow hero__anim" style="--o:1"><span>estudo de caso</span> sistemas distribuídos</p>
+        <h1 class="cs-hero__title hero__anim" style="--o:2">saga <em>commerce</em></h1>
+        <p class="cs-hero__lead hero__anim" style="--o:3">
+          processamento distribuído de pedidos com saga coreografada: três microsserviços, cada um com o próprio banco, colaborando só por eventos no apache kafka, sem transação global e sem orquestrador central.
+        </p>
+        <div class="cs-hero__pills hero__anim" style="--o:4">
+          <span class="pill pill--accent">choreography saga · event-driven</span>
+          <span class="pill">execução local com docker</span>
+          <span class="pill">pagamentos simulados</span>
+          <span class="pill">2026</span>
+        </div>
+        <div class="cs-hero__actions hero__anim" style="--o:5">
+          <a href="#demo" class="btn btn--primary" data-magnetic><i class="fas fa-play" aria-hidden="true"></i> <span>ver demonstração</span></a>
+          <a href="https://github.com/GuilhermeDoSantoss/projeto-padrao-saga-coreagrafada" target="_blank" rel="noopener" class="btn btn--ghost" data-magnetic><i class="fab fa-github" aria-hidden="true"></i> <span>código no github</span></a>
+          <a href="#fluxos" class="btn btn--ghost" data-magnetic><i class="fas fa-diagram-project" aria-hidden="true"></i> <span>explorar os fluxos</span></a>
+        </div>
+
+        <dl class="metrics hero__anim" style="--o:6" aria-label="indicadores do projeto">
+          <div class="metric-tile"><dd><span data-count="550">550</span></dd><dt>testes automatizados no último gate, 0 falhas</dt></div>
+          <div class="metric-tile"><dd><span data-count="19">19</span>/20</dd><dt>cenários de falha e2e validados; o 20º (redis) não se aplica</dt></div>
+          <div class="metric-tile"><dd><span data-count="7">7</span></dd><dt>eventos de domínio com contrato json schema</dt></div>
+          <div class="metric-tile"><dd><span data-count="17">17</span></dd><dt>adrs com contexto, alternativas e trade-offs</dt></div>
+        </dl>
+      </div>
+    </section>
+
+    <div class="container cs-layout">
+
+      <aside class="toc" aria-label="seções do estudo de caso">
+        <p class="toc__title">neste estudo</p>
+        <ol>
+          <li><a class="toc__link" href="#demo">demonstração</a></li>
+          <li><a class="toc__link" href="#problema">problema</a></li>
+          <li><a class="toc__link" href="#saga">saga coreografada</a></li>
+          <li><a class="toc__link" href="#arquitetura">arquitetura</a></li>
+          <li><a class="toc__link" href="#servicos">microsserviços</a></li>
+          <li><a class="toc__link" href="#eventos">kafka e eventos</a></li>
+          <li><a class="toc__link" href="#fluxos">fluxos e compensação</a></li>
+          <li><a class="toc__link" href="#consistencia">outbox e inbox</a></li>
+          <li><a class="toc__link" href="#concorrencia">concorrência</a></li>
+          <li><a class="toc__link" href="#resiliencia">resiliência</a></li>
+          <li><a class="toc__link" href="#observabilidade">observabilidade</a></li>
+          <li><a class="toc__link" href="#qualidade">testes e qualidade</a></li>
+          <li><a class="toc__link" href="#infra">infraestrutura</a></li>
+          <li><a class="toc__link" href="#decisoes">decisões</a></li>
+          <li><a class="toc__link" href="#metodologia">metodologia</a></li>
+          <li><a class="toc__link" href="#desafios">desafios</a></li>
+          <li><a class="toc__link" href="#estado">resultados e limites</a></li>
+        </ol>
+      </aside>
+
+      <div class="cs-content">
+
+        <!-- ==================== 01 · DEMONSTRAÇÃO ==================== -->
+        <section class="cs-section" id="demo">
+          <p class="eyebrow" data-reveal><span>01</span> demonstração</p>
+          <h2 class="title" data-split>veja a arquitetura distribuída <em>em funcionamento</em></h2>
+          <p class="section__sub" data-reveal>
+            cinco minutos com a stack real rodando localmente: a infraestrutura subindo, um pedido atravessando orders, inventory e payments pelo kafka, os cenários de estoque insuficiente e de pagamento recusado com compensação, uma falha prolongada recuperada por replay auditado e o mesmo pedido rastreado no jaeger, no loki e no grafana.
+          </p>
+
+          <div class="cs-demo" data-reveal>
+            <figure class="video" id="demo-video" data-video data-src="assets/saga-commerce/demo.mp4" data-title="saga commerce · demonstração">
+              <a class="video__trigger" href="assets/saga-commerce/demo.mp4" aria-label="assistir à demonstração do saga commerce em vídeo, 5 minutos">
+                <img src="assets/saga-commerce/poster.webp" width="1280" height="720" decoding="async"
+                     alt="capa do vídeo: saga coreografada na prática, com java 21, spring boot e apache kafka, e os serviços orders, inventory e payments trocando eventos em ciclo" />
+                <span class="video__play" aria-hidden="true"><i class="fas fa-play"></i></span>
+                <span class="video__badge" aria-hidden="true"><i class="fas fa-circle-play"></i> demonstração legendada · 5:05</span>
+              </a>
+            </figure>
+
+            <div class="chapters">
+              <h3 class="chapters__title">capítulos</h3>
+              <ol class="chapters__list">
+                <li><button type="button" data-video-seek="0" data-video-target="demo-video"><time>0:00</time> o problema: uma compra, três transações</button></li>
+                <li><button type="button" data-video-seek="35" data-video-target="demo-video"><time>0:35</time> subindo a infraestrutura e os serviços</button></li>
+                <li><button type="button" data-video-seek="65" data-video-target="demo-video"><time>1:05</time> uma compra enviada à api real</button></li>
+                <li><button type="button" data-video-seek="90" data-video-target="demo-video"><time>1:30</time> o fluxo técnico, evento por evento</button></li>
+                <li><button type="button" data-video-seek="150" data-video-target="demo-video"><time>2:30</time> estoque insuficiente e compensação</button></li>
+                <li><button type="button" data-video-seek="205" data-video-target="demo-video"><time>3:25</time> outbox, inbox, retry, dlt e replay</button></li>
+                <li><button type="button" data-video-seek="240" data-video-target="demo-video"><time>4:00</time> observabilidade: jaeger, loki e grafana</button></li>
+                <li><button type="button" data-video-seek="275" data-video-target="demo-video"><time>4:35</time> testes e encerramento</button></li>
+              </ol>
+            </div>
+          </div>
+
+          <p class="case__note" data-reveal><i class="fas fa-circle-info" aria-hidden="true"></i>
+            <span><strong>como foi gravado.</strong> stack local com docker compose, a partir de execuções reais: o pedido acompanhado no vídeo foi enviado à api do orders, e os traces, logs e dashboards são capturas da própria stack. a tela de loja é só uma simulação visual, porque o projeto é backend. a falha prolongada aparece em tempo acelerado. o vídeo é legendado e não tem narração.</span>
+          </p>
+        </section>
+
+        <!-- ==================== 02 · PROBLEMA ==================== -->
+        <section class="cs-section" id="problema">
+          <p class="eyebrow" data-reveal><span>02</span> problema de engenharia</p>
+          <h2 class="title" data-split>uma compra, três bancos e <em>nenhuma transação global</em></h2>
+          <p class="section__sub" data-reveal>
+            um pedido só pode ser confirmado com estoque reservado e pagamento autorizado. pedido, estoque e pagamento pertencem a serviços diferentes, cada um com o próprio banco. uma transação local garante atomicidade dentro de um serviço, mas não atravessa os três.
+          </p>
+
+          <ul class="cs-cards cs-cards--3" data-stagger>
+            <li class="cs-card card" data-reveal data-spot><i class="fas fa-puzzle-piece" aria-hidden="true"></i><h3>falha parcial</h3><p>o estoque foi reservado, mas o pagamento falhou. sem coordenação, a unidade fica presa e o pedido fica num estado que não corresponde a nada.</p></li>
+            <li class="cs-card card" data-reveal data-spot><i class="fas fa-right-left" aria-hidden="true"></i><h3>dual write</h3><p>gravar no banco e publicar no kafka são duas operações sem transação comum. uma queda entre elas perde o evento ou publica um fato que não aconteceu.</p></li>
+            <li class="cs-card card" data-reveal data-spot><i class="fas fa-clone" aria-hidden="true"></i><h3>mensagens repetidas</h3><p>com entrega at-least-once, a reentrega é comportamento normal. sem proteção, viram duas reservas, duas cobranças ou duas devoluções.</p></li>
+            <li class="cs-card card" data-reveal data-spot><i class="fas fa-shuffle" aria-hidden="true"></i><h3>eventos fora de ordem</h3><p>o kafka só ordena dentro de uma partição de um tópico. o orders pode receber a evidência da compensação antes da recusa que a causou.</p></li>
+            <li class="cs-card card" data-reveal data-spot><i class="fas fa-users" aria-hidden="true"></i><h3>concorrência</h3><p>vários pedidos disputam o último item. ler o saldo, calcular e gravar não basta: sem controle, o sistema vende mais do que tem.</p></li>
+            <li class="cs-card cs-card--accent card" data-reveal data-spot><i class="fas fa-circle-question" aria-hidden="true"></i><h3>incerteza</h3><p>o provedor de pagamento não respondeu. não dá para saber se cobrou. tratar o silêncio como recusa pode cancelar um pedido pago; tentar de novo pode cobrar duas vezes.</p></li>
+          </ul>
+
+          <p class="sc-quote" data-reveal>2pc/xa exigiria suporte de todos os participantes, bloquearia recursos e não combina com o kafka como transporte. a resposta do projeto é uma saga: uma sequência de transações locais, cada uma publicando um fato, com compensações para desfazer o que já foi feito quando um passo posterior falha.</p>
+        </section>
+
+        <!-- ==================== 03 · SAGA COREOGRAFADA ==================== -->
+        <section class="cs-section" id="saga">
+          <p class="eyebrow" data-reveal><span>03</span> saga pattern</p>
+          <h2 class="title" data-split>coreografia: cada serviço <em>reage a fatos</em></h2>
+          <p class="section__sub" data-reveal>não existe coordenador. cada serviço consome um evento, faz a própria transação local e publica um novo fato. o orders é dono do estado do pedido, mas não emite comandos para ninguém.</p>
+
+          <div class="cs-cards cs-cards--3" data-stagger>
+            <div class="cs-card card" data-reveal data-spot><h3>compensáveis</h3><p>criar o pedido e reservar o estoque. antes do pagamento, tudo pode ser desfeito por uma nova operação de negócio: liberar a reserva e cancelar o pedido.</p></div>
+            <div class="cs-card cs-card--accent card" data-reveal data-spot><h3>pivô</h3><p>a autorização do pagamento. é o ponto sem volta: antes dela, a saga compensa; depois dela, só avança.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>retriáveis</h3><p>confirmar o pedido e transformar a reserva em venda. depois do pivô, esses passos são repetidos até concluir; nunca desfeitos.</p></div>
+          </div>
+
+          <h3 class="cs-subtitle" data-reveal>coreografia × orquestração</h3>
+          <div class="ctable" data-reveal role="table" aria-label="comparação entre saga coreografada e saga orquestrada">
+            <div class="ctable__row ctable__row--head" role="row"><span role="columnheader">critério</span><span class="is-ours" role="columnheader">coreografia (este projeto)</span><span role="columnheader">orquestração</span></div>
+            <div class="ctable__row" role="row"><span role="cell">coordenação</span><span role="cell" data-label="coreografia">cada serviço decide o próximo passo ao reagir a um fato</span><span role="cell" data-label="orquestração">um orquestrador central envia comandos</span></div>
+            <div class="ctable__row" role="row"><span role="cell">acoplamento</span><span role="cell" data-label="coreografia">só aos contratos de evento</span><span role="cell" data-label="orquestração">ao orquestrador, que conhece o fluxo inteiro</span></div>
+            <div class="ctable__row" role="row"><span role="cell">autonomia</span><span role="cell" data-label="coreografia">alta: novos consumidores reagem a fatos existentes</span><span role="cell" data-label="orquestração">menor: participantes obedecem a comandos</span></div>
+            <div class="ctable__row" role="row"><span role="cell">visibilidade do fluxo</span><span role="cell" data-label="coreografia">distribuída: exige tracing e reconciliação</span><span role="cell" data-label="orquestração">explícita num lugar só</span></div>
+            <div class="ctable__row" role="row"><span role="cell">evolução do fluxo</span><span role="cell" data-label="coreografia">muda contratos em vários serviços</span><span role="cell" data-label="orquestração">muda o orquestrador</span></div>
+            <div class="ctable__row" role="row"><span role="cell">ponto de falha</span><span role="cell" data-label="coreografia">sem orquestrador; kafka e bancos continuam sendo pontos de falha</span><span role="cell" data-label="orquestração">o orquestrador é mais um componente crítico</span></div>
+            <div class="ctable__row" role="row"><span role="cell">indicada quando</span><span role="cell" data-label="coreografia">poucos passos, fluxo linear e estável</span><span role="cell" data-label="orquestração">muitos passos, ramificações, prazos e compensações centralizados</span></div>
+          </div>
+          <p class="tabs__caption" data-reveal>aqui são três participantes e um fluxo linear, por isso a coreografia (adr-001). a decisão registra quando reavaliar: o fluxo passar de cerca de cinco passos ou ganhar ramificações condicionais complexas. para um e-commerce deste porte, um monólito modular seria mais simples; a distribuição é intencional, para estudar o problema.</p>
+        </section>
+
+        <!-- ==================== 04 · ARQUITETURA ==================== -->
+        <section class="cs-section" id="arquitetura">
+          <p class="eyebrow" data-reveal><span>04</span> arquitetura</p>
+          <h2 class="title" data-split>três bounded contexts, <em>um broker</em></h2>
+          <p class="section__sub" data-reveal>os diagramas abaixo representam a arquitetura implementada. as animações nas conexões são ilustrativas: mostram a direção dos eventos, não um monitoramento em tempo real.</p>
+
+          <ul class="sc-legend" data-reveal aria-label="legenda de cores">
+            <li><i style="--c: var(--svc-orders)"></i> orders</li>
+            <li><i style="--c: var(--svc-inventory)"></i> inventory</li>
+            <li><i style="--c: var(--svc-payments)"></i> payments</li>
+            <li><i style="--c: var(--svc-kafka)"></i> kafka</li>
+            <li><i style="--c: var(--tone-ok)"></i> sucesso</li>
+            <li><i style="--c: var(--tone-fail)"></i> falha</li>
+            <li><i style="--c: var(--tone-comp)"></i> compensação</li>
+          </ul>
+
+          <div class="tabs" data-tabs data-reveal>
+            <div class="tabs__list" role="tablist" aria-label="diagramas de arquitetura">
+              <button class="tabs__tab" role="tab" id="tab-geral" aria-controls="panel-geral" type="button">visão geral</button>
+              <button class="tabs__tab" role="tab" id="tab-coreo" aria-controls="panel-coreo" type="button">coreografia</button>
+              <button class="tabs__tab" role="tab" id="tab-hexa" aria-controls="panel-hexa" type="button">hexagonal</button>
+              <button class="tabs__tab" role="tab" id="tab-estados" aria-controls="panel-estados" type="button">máquinas de estado</button>
+            </div>
+
+            <!-- visão geral -->
+            <div class="tabs__panel" role="tabpanel" id="panel-geral" aria-labelledby="tab-geral" tabindex="0">
+              <h3 class="tabs__heading">arquitetura geral</h3>
+              <figure class="arch" aria-label="arquitetura geral: o cliente http chama a api do orders e a do inventory. orders usa mysql orders_db, inventory usa postgresql inventory_db e payments usa mysql payments_db. cada serviço grava eventos no próprio outbox e os publica no kafka; consome pela própria inbox. falhas definitivas vão para oito dead letter topics, recuperadas pelo ops-cli. os serviços exportam traces e logs para o opentelemetry collector, que envia ao jaeger e ao loki; o prometheus coleta métricas e o grafana consulta os três.">
+                <div class="arch__main">
+                  <div class="arch__zone">
+                    <p class="arch__zone-title"><i class="fas fa-terminal" aria-hidden="true"></i> cliente http · curl, swagger ou loja de demonstração</p>
+                    <div class="arch__row arch__row--2">
+                      <div class="node node--orders"><strong>post /api/v1/orders</strong><span>idempotency-key · 201 = pedido aceito</span></div>
+                      <div class="node node--inventory"><strong>post /api/v1/products</strong><span>catálogo, preço e saldo inicial</span></div>
+                    </div>
+                  </div>
+                  <div class="wires" aria-hidden="true">
+                    <span class="wire"><em>rest</em></span>
+                    <span class="wire wire--alt"><em>rest</em></span>
+                  </div>
+                  <div class="arch__zone arch__zone--core">
+                    <p class="arch__zone-title"><i class="fas fa-cubes" aria-hidden="true"></i> microsserviços · java 21 · spring boot 4.2 · hexagonal</p>
+                    <div class="arch__row arch__row--3">
+                      <div class="node node--orders" tabindex="0" data-tip="dono do pedido e do estado da saga visto pelo cliente; idempotência http durável."><strong>orders</strong><span>api :8081 · actuator :9081</span><ul class="node__chips node__chips--plain"><li>outbox</li><li>inbox</li></ul></div>
+                      <div class="node node--inventory" tabindex="0" data-tip="dono do catálogo, dos saldos e das reservas; lock pessimista por produto."><strong>inventory</strong><span>api :8082 · actuator :9082</span><ul class="node__chips node__chips--plain"><li>outbox</li><li>inbox</li></ul></div>
+                      <div class="node node--payments" tabindex="0" data-tip="pagamento via provedor simulado, worker com lease e reconciliação; sem api de escrita."><strong>payments</strong><span>api :8083 · actuator :9083</span><ul class="node__chips node__chips--plain"><li>outbox</li><li>inbox</li></ul></div>
+                    </div>
+                  </div>
+                  <div class="wires wires--3" aria-hidden="true">
+                    <span class="wire"><em>jdbc · jpa</em></span>
+                    <span class="wire wire--alt"><em>jdbc</em></span>
+                    <span class="wire"><em>jdbc · jpa</em></span>
+                  </div>
+                  <div class="arch__row arch__row--3">
+                    <div class="node"><i class="fas fa-database" aria-hidden="true"></i><strong>mysql · orders_db</strong><span>pedidos, chaves http, outbox, inbox</span></div>
+                    <div class="node"><i class="fas fa-database" aria-hidden="true"></i><strong>postgresql · inventory_db</strong><span>produtos, saldos, reservas</span></div>
+                    <div class="node"><i class="fas fa-database" aria-hidden="true"></i><strong>mysql · payments_db</strong><span>pagamentos, tentativas, provedor simulado</span></div>
+                  </div>
+                  <div class="wires" aria-hidden="true">
+                    <span class="wire wire--up"><em>relay do outbox publica</em></span>
+                    <span class="wire wire--alt"><em>listeners consomem</em></span>
+                  </div>
+                  <div class="bus"><strong>apache kafka 4.3 · kraft</strong><span>7 tópicos · chave orderId · 3 partições · 8 dlts · auditoria de replay</span></div>
+                </div>
+
+                <div class="arch__zone arch__zone--aws">
+                  <p class="arch__zone-title"><i class="fas fa-binoculars" aria-hidden="true"></i> perfil observability · opcional</p>
+                  <ol class="pipeline">
+                    <li><i class="fas fa-wave-square" aria-hidden="true"></i><div><strong>micrometer + otel</strong><span>traces w3c e logs json em cada serviço</span></div></li>
+                    <li><i class="fas fa-filter" aria-hidden="true"></i><div><strong>otel collector</strong><span>recebe otlp/http e distribui</span></div></li>
+                    <li><i class="fas fa-route" aria-hidden="true"></i><div><strong>jaeger</strong><span>um trace por pedido</span></div></li>
+                    <li><i class="fas fa-align-left" aria-hidden="true"></i><div><strong>loki</strong><span>logs por trace_id</span></div></li>
+                    <li><i class="fas fa-gauge-high" aria-hidden="true"></i><div><strong>prometheus</strong><span>scrape nas portas de gerência · 37 regras</span></div></li>
+                    <li><i class="fas fa-chart-line" aria-hidden="true"></i><div><strong>grafana</strong><span>4 dashboards sobre os três</span></div></li>
+                  </ol>
+                  <p class="arch__note">a telemetria nunca bloqueia o negócio: com o backend de traces parado, a saga termina normalmente (testado em <code>SagaObservabilityIT</code>).</p>
+                </div>
+              </figure>
+              <p class="tabs__caption">nenhum serviço lê o banco de outro, e nenhum chama a api de outro no fluxo da saga. o <code>messaging-support</code> é um módulo só de infraestrutura (outbox, inbox, envelope, dlt, telemetria), sem domínio, verificado por archunit. o <code>ops-cli</code> opera as dlts falando só com o kafka.</p>
+            </div>
+
+            <!-- coreografia -->
+            <div class="tabs__panel" role="tabpanel" id="panel-coreo" aria-labelledby="tab-coreo" tabindex="0">
+              <h3 class="tabs__heading">quem publica, quem reage</h3>
+              <div class="evmap" role="table" aria-label="produtores, eventos e consumidores">
+                <div class="evmap__row evmap__row--head" role="row"><span role="columnheader">produtor</span><span role="columnheader">evento</span><span role="columnheader">consumidor e efeito</span></div>
+                <div class="evmap__row" role="row"><span class="evmap__svc evmap__svc--orders" role="cell">orders</span><span class="evmap__event" role="cell"><code>orders.created</code></span><span class="evmap__to" role="cell"><b class="evmap__svc--inventory">inventory</b>: reserva (<code>RESERVED</code>) ou rejeita (<code>REJECTED</code>)</span></div>
+                <div class="evmap__row" role="row"><span class="evmap__svc evmap__svc--inventory" role="cell">inventory</span><span class="evmap__event" data-tone="ok" role="cell"><code>inventory.reserved</code></span><span class="evmap__to" role="cell"><b class="evmap__svc--payments">payments</b>: cria o pagamento <code>PENDING</code>; o worker chama o provedor</span></div>
+                <div class="evmap__row" role="row"><span class="evmap__svc evmap__svc--inventory" role="cell">inventory</span><span class="evmap__event" data-tone="fail" role="cell"><code>inventory.insufficient-stock</code></span><span class="evmap__to" role="cell"><b class="evmap__svc--orders">orders</b>: <code>CANCELLED</code>, sem nenhum pagamento</span></div>
+                <div class="evmap__row" role="row"><span class="evmap__svc evmap__svc--payments" role="cell">payments</span><span class="evmap__event" data-tone="ok" role="cell"><code>payments.authorized</code></span><span class="evmap__to" role="cell"><b class="evmap__svc--orders">orders</b>: <code>CONFIRMED</code> e publica a confirmação</span></div>
+                <div class="evmap__row" role="row"><span class="evmap__svc evmap__svc--payments" role="cell">payments</span><span class="evmap__event" data-tone="fail" role="cell"><code>payments.denied</code></span><span class="evmap__to" role="cell"><b class="evmap__svc--inventory">inventory</b>: libera a reserva · <b class="evmap__svc--orders">orders</b>: <code>CANCELLATION_PENDING</code></span></div>
+                <div class="evmap__row" role="row"><span class="evmap__svc evmap__svc--inventory" role="cell">inventory</span><span class="evmap__event" data-tone="comp" role="cell"><code>inventory.released</code></span><span class="evmap__to" role="cell"><b class="evmap__svc--orders">orders</b>: <code>CANCELLED</code>, com a evidência da compensação</span></div>
+                <div class="evmap__row" role="row"><span class="evmap__svc evmap__svc--orders" role="cell">orders</span><span class="evmap__event" data-tone="ok" role="cell"><code>orders.confirmed</code></span><span class="evmap__to" role="cell"><b class="evmap__svc--inventory">inventory</b>: reserva <code>CONFIRMED</code> (reservado → vendido)</span></div>
+              </div>
+              <p class="tabs__caption"><code>payments.denied</code> é o único evento com dois consumidores. como não existe ordem entre tópicos, o orders pode receber <code>inventory.released</code> antes da recusa: nesse caso vai direto a <code>CANCELLED</code>, e a recusa atrasada vira no-op.</p>
+            </div>
+
+            <!-- hexagonal -->
+            <div class="tabs__panel" role="tabpanel" id="panel-hexa" aria-labelledby="tab-hexa" tabindex="0">
+              <h3 class="tabs__heading">arquitetura hexagonal do orders-service (classes reais)</h3>
+              <figure class="hexa" aria-label="arquitetura hexagonal do orders-service: adaptadores de entrada à esquerda, aplicação com casos de uso no centro envolvendo o domínio, portas de saída e seus adaptadores à direita">
+                <div class="hexa__side">
+                  <p class="hexa__title">adaptadores de entrada · infrastructure</p>
+                  <div class="hexa__port"><b>OrderController</b><span>rest, problem details, limite de corpo</span></div>
+                  <div class="hexa__port"><b>OrderEventListeners</b><span>4 consumidores kafka, um consumer group por tópico</span></div>
+                  <div class="hexa__port"><b>OrderReconciliationJob</b><span>agendador da reconciliação local</span></div>
+                </div>
+                <div class="hexa__core">
+                  <p class="hexa__title">aplicação · casos de uso (portas de entrada)</p>
+                  <ul class="node__chips"><li>PlaceOrderUseCase</li><li>ConfirmOrderUseCase</li><li>BeginOrderCancellationUseCase</li><li>CompleteOrderCancellationUseCase</li><li>CancelOrderOnRejectedReservationUseCase</li><li>GetOrderUseCase</li><li>ReconcileStalledOrdersUseCase</li></ul>
+                  <div class="hexa__domain">
+                    <p class="hexa__title">domínio · java puro</p>
+                    <ul class="node__chips"><li>Order (aggregate)</li><li>OrderStatus</li><li>TransitionResult</li><li>OrderPlaced</li><li>OrderConfirmed</li><li>Money</li><li>Quantity</li><li>OrderId</li><li>CustomerId</li><li>PaymentType</li><li>CancellationReason</li></ul>
+                  </div>
+                </div>
+                <div class="hexa__side">
+                  <p class="hexa__title">portas de saída → adaptadores</p>
+                  <div class="hexa__port"><b>OrderRepository</b><span>→ JpaOrderRepository (mysql, lock por id)</span></div>
+                  <div class="hexa__port"><b>OrderEventOutbox</b><span>→ OutboxOrderEventPublisher (outbox)</span></div>
+                  <div class="hexa__port"><b>ProcessedEvents</b><span>→ JdbcProcessedEvents (inbox)</span></div>
+                  <div class="hexa__port"><b>IdempotencyKeyStore</b><span>→ JdbcIdempotencyKeyStore</span></div>
+                  <div class="hexa__port"><b>OrderIdGenerator</b><span>→ uuidv7 gerado pela aplicação</span></div>
+                </div>
+              </figure>
+              <ul class="hexa__rules">
+                <li><strong>o domínio depende só do jdk.</strong> nada de spring, jpa, kafka ou opentelemetry (<code>domainDependsOnlyOnTheJdk</code>).</li>
+                <li><strong>a aplicação usa só o domínio</strong> e a anotação <code>@Transactional</code>, uma concessão registrada no adr-002.</li>
+                <li><strong>controllers e listeners chegam à persistência só por casos de uso</strong>, verificado por archunit nos três serviços.</li>
+              </ul>
+              <p class="tabs__caption">a mesma estrutura (<code>domain</code>, <code>application</code>, <code>infrastructure</code>) existe nos três serviços. portas de entrada são as próprias classes de caso de uso, sem interface, porque ali ela não inverteria nenhuma dependência. entidades jpa ficam separadas dos aggregates; o inventory usa jdbc explícito para controlar exatamente quando cada leitura vai ao banco.</p>
+            </div>
+
+            <!-- estados -->
+            <div class="tabs__panel" role="tabpanel" id="panel-estados" aria-labelledby="tab-estados" tabindex="0">
+              <h3 class="tabs__heading">três máquinas de estado, uma por aggregate</h3>
+              <div class="states">
+                <p class="states__label">pedido (orders)</p>
+                <ul class="states__row">
+                  <li class="state state--muted">PENDING<small>201 created</small></li>
+                  <li class="state">CANCELLATION_PENDING<small>recusa recebida</small></li>
+                  <li class="state state--ok">CONFIRMED<small>pagamento autorizado</small></li>
+                </ul>
+                <p class="states__side">terminal sem pagamento ou com compensação comprovada: <span class="state state--bad state--inline">CANCELLED</span></p>
+              </div>
+              <div class="states">
+                <p class="states__label">reserva (inventory)</p>
+                <ul class="states__row">
+                  <li class="state">RESERVED<small>available → reserved</small></li>
+                  <li class="state state--ok">CONFIRMED<small>reserved → sold</small></li>
+                </ul>
+                <p class="states__side">saídas: <span class="state state--bad state--inline">RELEASED</span> (compensação) e <span class="state state--bad state--inline">REJECTED</span> (decisão durável de não reservar)</p>
+              </div>
+              <div class="states">
+                <p class="states__label">pagamento (payments)</p>
+                <ul class="states__row">
+                  <li class="state state--muted">PENDING</li>
+                  <li class="state">PROCESSING<small>claim com lease</small></li>
+                  <li class="state state--ok">AUTHORIZED</li>
+                </ul>
+                <p class="states__side">recusa definitiva: <span class="state state--bad state--inline">DENIED</span> · resposta perdida: <span class="state state--inline">UNKNOWN</span>, reconciliada pela mesma chave, nunca recusada por tempo</p>
+              </div>
+              <p class="tabs__caption">cada transição devolve <code>APPLIED</code>, <code>NO_OP</code> (repetição ou chegada tardia compatível) ou <code>ANOMALY</code> (contradiz um estado terminal: sem efeito, com log error e métrica). não existe estado <code>FAILED</code>: um pedido parado continua no estado de negócio e recebe a marcação <code>stalled_since</code>. checks no banco repetem as invariantes como última defesa.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 05 · MICROSSERVIÇOS ==================== -->
+        <section class="cs-section" id="servicos">
+          <p class="eyebrow" data-reveal><span>05</span> responsabilidade dos microsserviços</p>
+          <h2 class="title" data-split>cada serviço é dono <em>do próprio dado</em></h2>
+
+          <div class="cs-cards cs-cards--3" data-stagger>
+            <article class="cs-card card svc-card svc-card--orders" data-reveal data-spot>
+              <h3>orders-service</h3>
+              <span class="svc-card__db"><i class="fas fa-database" aria-hidden="true"></i> mysql 8.4 · orders_db</span>
+              <dl>
+                <div><dt>responsabilidade</dt><dd>ciclo de vida do pedido e estado da saga visto pelo cliente.</dd></div>
+                <div><dt>regras</dt><dd><code>Order</code> valida as transições; <code>CONFIRMED</code> exige pagamento autorizado e reserva; cancelar por recusa exige a evidência da liberação.</dd></div>
+                <div><dt>publica</dt><dd><code>orders.created</code>, <code>orders.confirmed</code></dd></div>
+                <div><dt>consome</dt><dd><code>inventory.insufficient-stock</code>, <code>inventory.released</code>, <code>payments.authorized</code>, <code>payments.denied</code></dd></div>
+                <div><dt>confiabilidade</dt><dd>idempotency-key durável na mesma transação do pedido (mesma chave e outro corpo → 409); lock da linha do pedido por evento; reconciliação que só marca pedidos parados.</dd></div>
+              </dl>
+            </article>
+            <article class="cs-card card svc-card svc-card--inventory" data-reveal data-spot>
+              <h3>inventory-service</h3>
+              <span class="svc-card__db"><i class="fas fa-database" aria-hidden="true"></i> postgresql 18.7 · inventory_db</span>
+              <dl>
+                <div><dt>responsabilidade</dt><dd>catálogo, preço, saldos (<code>available</code>, <code>reserved</code>, <code>sold</code>) e reservas.</dd></div>
+                <div><dt>regras</dt><dd><code>StockLevel</code> reserva, confirma, libera e ajusta; liberar e confirmar só a partir de <code>RESERVED</code>; a rejeição também é uma decisão gravada.</dd></div>
+                <div><dt>publica</dt><dd><code>inventory.reserved</code>, <code>inventory.insufficient-stock</code>, <code>inventory.released</code></dd></div>
+                <div><dt>consome</dt><dd><code>orders.created</code>, <code>orders.confirmed</code>, <code>payments.denied</code></dd></div>
+                <div><dt>confiabilidade</dt><dd><code>SELECT … FOR UPDATE</code> no saldo, <code>UNIQUE(order_id)</code> na reserva, ordem fixa de locks e <code>CHECK</code> de saldos não negativos.</dd></div>
+              </dl>
+            </article>
+            <article class="cs-card card svc-card svc-card--payments" data-reveal data-spot>
+              <h3>payments-service</h3>
+              <span class="svc-card__db"><i class="fas fa-database" aria-hidden="true"></i> mysql 8.4 · payments_db</span>
+              <dl>
+                <div><dt>responsabilidade</dt><dd>pagamento demonstrativo por um provedor simulado, tentativas e reconciliação. nenhum dinheiro real.</dd></div>
+                <div><dt>regras</dt><dd>pix aprova; cartão acima de r$ 1.000,00 é recusado; no perfil demo, prefixos do <code>customerId</code> injetam recusa, timeout ou indisponibilidade.</dd></div>
+                <div><dt>publica</dt><dd><code>payments.authorized</code>, <code>payments.denied</code></dd></div>
+                <div><dt>consome</dt><dd><code>inventory.reserved</code></dd></div>
+                <div><dt>confiabilidade</dt><dd>o consumidor só grava inbox e <code>PENDING</code>; um worker com lease chama o provedor fora da transação, com chave idempotente = <code>paymentId</code>; resposta perdida vira <code>UNKNOWN</code>.</dd></div>
+              </dl>
+            </article>
+          </div>
+
+          <h3 class="cs-subtitle" data-reveal>database per service</h3>
+          <div class="cs-cards cs-cards--2" data-stagger>
+            <div class="cs-card card" data-reveal data-spot><h3>isolamento lógico completo</h3><p>três databases, um usuário por serviço com privilégios listados só no próprio database, sem fk nem consulta entre bancos. migrations liquibase em sql, separadas por banco; nenhum <code>ddl-auto</code>. identificadores uuidv7 gerados pela aplicação, antes do insert, para o evento do outbox já nascer com o id.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>isolamento físico: um trade-off local</h3><p>no docker compose, <code>orders_db</code> e <code>payments_db</code> ficam na mesma instância mysql para caber num notebook de 4 gb. o isolamento lógico se mantém; o físico não: uma queda dessa instância afeta os dois serviços. um perfil opcional sobe duas instâncias.</p></div>
+          </div>
+          <p class="tabs__caption" data-reveal>a separação dá autonomia de esquema e de evolução, mas cobra seu preço: sem join nem transação entre bancos, a consistência passa a depender de eventos, idempotência, compensação e reconciliação. a revisão de segurança encontrou e corrigiu um detalhe real disso: <code>GRANT ALL ON orders_db.*</code> tratava o <code>_</code> como curinga e deixava criar <code>orders1db</code>; o nome agora é escapado e coberto por teste.</p>
+        </section>
+
+        <!-- ==================== 06 · KAFKA E EVENTOS ==================== -->
+        <section class="cs-section" id="eventos">
+          <p class="eyebrow" data-reveal><span>06</span> apache kafka e event-driven architecture</p>
+          <h2 class="title" data-split>entrega at-least-once, <em>efeitos idempotentes</em></h2>
+
+          <div class="cs-cards cs-cards--2" data-stagger>
+            <div class="cs-card card" data-reveal data-spot>
+              <h3>topologia</h3>
+              <dl class="sc-kv">
+                <div><dt>broker</dt><dd>kafka 4.3.2 · kraft</dd></div>
+                <div><dt>tópicos de negócio</dt><dd>7 · 3 partições</dd></div>
+                <div><dt>chave</dt><dd>orderId em todos</dd></div>
+                <div><dt>consumer groups</dt><dd>8 · serviço.tópico</dd></div>
+                <div><dt>dlts</dt><dd>8 · 1 partição · 14 dias</dd></div>
+                <div><dt>produtor</dt><dd>acks=all · idempotente</dd></div>
+                <div><dt>commit</dt><dd>manual, depois do banco</dd></div>
+                <div><dt>auto-criação</dt><dd>desligada</dd></div>
+              </dl>
+            </div>
+            <div class="cs-card card" data-reveal data-spot>
+              <h3>envelope do evento</h3>
+              <p><code>eventId</code> (igual ao id da linha no outbox, estável entre republicações), <code>eventType</code>, <code>schemaVersion</code>, <code>producer</code>, <code>aggregateType</code>, <code>aggregateId</code>, <code>correlationId</code> (= <code>orderId</code>), <code>causationId</code> (o evento que causou este), <code>occurredAt</code> e <code>payload</code>.</p>
+              <p>o trace viaja à parte, no header w3c <code>traceparent</code>: ele pertence à observabilidade, não ao negócio.</p>
+            </div>
+          </div>
+
+          <div class="cs-cards cs-cards--3 cs-cards--tight" data-reveal>
+            <div class="cs-card"><h4>contratos</h4><p>json schema 2020-12 para os 7 eventos, validados nos dois lados. sem classes de evento compartilhadas: cada serviço tem os próprios dtos.</p></div>
+            <div class="cs-card"><h4>tolerant reader</h4><p>campos desconhecidos são ignorados. versão não suportada ou enum desconhecido que decide transição vai para a dlt, sem efeito.</p></div>
+            <div class="cs-card"><h4>evolução</h4><p><code>schemaVersion</code> é a versão major; mudança breaking segue expand/contract. schema registry fica para quando houver mais times.</p></div>
+          </div>
+
+          <p class="case__note" data-reveal><i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+            <span><strong>o que não é prometido.</strong> exactly-once distribuído. kafka transactions não cobrem efeitos em banco, então não são usadas: o projeto assume at-least-once ponta a ponta e torna os efeitos idempotentes. a ordem só existe por partição e por tópico; entre tópicos, as máquinas de estado tratam qualquer intercalação. o broker é único, sem alta disponibilidade.</span>
+          </p>
+        </section>
+
+        <!-- ==================== 07 · FLUXOS ==================== -->
+        <section class="cs-section" id="fluxos">
+          <p class="eyebrow" data-reveal><span>07</span> fluxos de negócio e compensações</p>
+          <h2 class="title" data-split>os três desfechos, <em>passo a passo</em></h2>
+          <p class="section__sub" data-reveal>escolha um cenário e acompanhe cada transação local, o evento publicado e o estado de pedido, reserva e pagamento. a sequência segue o código e os testes de ponta a ponta (<code>SagaFlowsIT</code>). o cliente recebe <code>201</code> quando o pedido é gravado, não quando a saga termina.</p>
+
+          <div class="tabs" data-tabs data-reveal>
+            <div class="tabs__list" role="tablist" aria-label="cenários da saga">
+              <button class="tabs__tab" role="tab" id="tab-a" aria-controls="panel-a" type="button">a · aprovado</button>
+              <button class="tabs__tab" role="tab" id="tab-b" aria-controls="panel-b" type="button">b · sem estoque</button>
+              <button class="tabs__tab" role="tab" id="tab-c" aria-controls="panel-c" type="button">c · recusa e compensação</button>
+            </div>
+
+            <!-- cenário A -->
+            <div class="tabs__panel" role="tabpanel" id="panel-a" aria-labelledby="tab-a" tabindex="0">
+              <h3 class="tabs__heading">pedido aprovado · e2e-01</h3>
+              <div class="sp" data-saga-player>
+                <div class="sp__stage" aria-hidden="true">
+                  <p class="sp__client"><i class="fas fa-arrow-right"></i> cliente http</p>
+                  <div class="sp__nodes">
+                    <div class="sp-node" data-node="orders"><span class="sp-node__label">pedido</span><strong>orders</strong><small>mysql</small><span class="sp-state" data-state="order">—</span></div>
+                    <div class="sp-node" data-node="inventory"><span class="sp-node__label">reserva</span><strong>inventory</strong><small>postgresql</small><span class="sp-state" data-state="reservation">—</span></div>
+                    <div class="sp-node" data-node="payments"><span class="sp-node__label">pagamento</span><strong>payments</strong><small>mysql</small><span class="sp-state" data-state="payment">—</span></div>
+                  </div>
+                  <div class="sp-bus"><span class="sp-bus__label">kafka</span><span class="sp-bus__track"><span class="sp-bus__event"></span></span></div>
+                </div>
+                <div>
+                  <ol class="sp-steps">
+                    <li data-actor="orders" data-order="PENDING" data-order-tone="wait"><button type="button"><span><span class="sp-steps__who">cliente → orders</span><span class="sp-steps__text"><code>POST /api/v1/orders</code> com <code>Idempotency-Key</code>. numa transação: a chave, o pedido <code>PENDING</code> e o evento no outbox. resposta <code>201</code>.</span></span></button></li>
+                    <li data-actor="orders" data-event="orders.created"><button type="button"><span><span class="sp-steps__who">relay do outbox → kafka</span><span class="sp-steps__text">o relay reivindica a linha com lease, publica <code>orders.created</code> com chave <code>orderId</code> e só marca <code>SENT</code> depois do ack do broker.</span></span></button></li>
+                    <li data-actor="inventory" data-reservation="RESERVED" data-reservation-tone="wait" data-event="inventory.reserved"><button type="button"><span><span class="sp-steps__who">inventory</span><span class="sp-steps__text">inbox grava o <code>eventId</code>, lock da linha de saldo, reserva <code>RESERVED</code> e <code>inventory.reserved</code> no outbox, tudo numa transação.</span></span></button></li>
+                    <li data-actor="payments" data-payment="PENDING → PROCESSING" data-payment-tone="wait"><button type="button"><span><span class="sp-steps__who">payments</span><span class="sp-steps__text">o consumidor grava inbox e pagamento <code>PENDING</code>. o worker faz claim com lease e chama o provedor simulado fora da transação, com a chave idempotente <code>paymentId</code>.</span></span></button></li>
+                    <li data-actor="payments" data-payment="AUTHORIZED" data-payment-tone="ok" data-event="payments.authorized"><button type="button"><span><span class="sp-steps__who">payments</span><span class="sp-steps__text">o provedor aprova: <code>AUTHORIZED</code> e <code>payments.authorized</code> no outbox, numa gravação condicional ao lease.</span></span></button></li>
+                    <li data-actor="orders" data-order="CONFIRMED" data-order-tone="ok" data-event="orders.confirmed"><button type="button"><span><span class="sp-steps__who">orders</span><span class="sp-steps__text">pedido <code>CONFIRMED</code> com <code>paymentId</code> e <code>reservationId</code>, e <code>orders.confirmed</code> no outbox.</span></span></button></li>
+                    <li data-actor="inventory" data-reservation="CONFIRMED" data-reservation-tone="ok"><button type="button"><span><span class="sp-steps__who">inventory</span><span class="sp-steps__text">reserva <code>CONFIRMED</code>: as unidades passam de reservadas para vendidas. a saga termina sem nenhum serviço chamar a api de outro.</span></span></button></li>
+                  </ol>
+                  <div class="sp-controls">
+                    <button type="button" data-sp="prev" aria-label="passo anterior"><i class="fas fa-backward-step" aria-hidden="true"></i></button>
+                    <button type="button" data-sp="play" aria-pressed="false"><i class="fas fa-play" aria-hidden="true"></i> <span>reproduzir</span></button>
+                    <button type="button" data-sp="next" aria-label="próximo passo"><i class="fas fa-forward-step" aria-hidden="true"></i></button>
+                    <span class="sp-count" aria-live="polite"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- cenário B -->
+            <div class="tabs__panel" role="tabpanel" id="panel-b" aria-labelledby="tab-b" tabindex="0">
+              <h3 class="tabs__heading">estoque insuficiente · e2e-02</h3>
+              <div class="sp" data-saga-player>
+                <div class="sp__stage" aria-hidden="true">
+                  <p class="sp__client"><i class="fas fa-arrow-right"></i> cliente http</p>
+                  <div class="sp__nodes">
+                    <div class="sp-node" data-node="orders"><span class="sp-node__label">pedido</span><strong>orders</strong><small>mysql</small><span class="sp-state" data-state="order">—</span></div>
+                    <div class="sp-node" data-node="inventory"><span class="sp-node__label">reserva</span><strong>inventory</strong><small>postgresql</small><span class="sp-state" data-state="reservation">—</span></div>
+                    <div class="sp-node" data-node="payments"><span class="sp-node__label">pagamento</span><strong>payments</strong><small>mysql</small><span class="sp-state" data-state="payment">—</span></div>
+                  </div>
+                  <div class="sp-bus"><span class="sp-bus__label">kafka</span><span class="sp-bus__track"><span class="sp-bus__event"></span></span></div>
+                </div>
+                <div>
+                  <ol class="sp-steps">
+                    <li data-actor="orders" data-order="PENDING" data-order-tone="wait"><button type="button"><span><span class="sp-steps__who">cliente → orders</span><span class="sp-steps__text">pedido com quantidade maior que o saldo. a api aceita: pedido <code>PENDING</code> e evento no outbox, resposta <code>201</code>.</span></span></button></li>
+                    <li data-actor="orders" data-event="orders.created"><button type="button"><span><span class="sp-steps__who">relay do outbox → kafka</span><span class="sp-steps__text"><code>orders.created</code> publicado com chave <code>orderId</code>.</span></span></button></li>
+                    <li data-actor="inventory" data-tone="fail" data-reservation="REJECTED" data-reservation-tone="fail" data-event="inventory.insufficient-stock" data-event-tone="fail"><button type="button"><span><span class="sp-steps__who">inventory</span><span class="sp-steps__text">saldo insuficiente: a decisão <code>REJECTED</code> é gravada (com <code>UNIQUE(order_id)</code>) e os saldos não mudam. publica <code>inventory.insufficient-stock</code>.</span></span></button></li>
+                    <li data-actor="orders" data-tone="fail" data-order="CANCELLED" data-order-tone="fail"><button type="button"><span><span class="sp-steps__who">orders</span><span class="sp-steps__text">pedido <code>CANCELLED</code> (<code>INSUFFICIENT_STOCK</code>). nenhum pagamento é criado, e a inbox do payments continua vazia.</span></span></button></li>
+                  </ol>
+                  <p class="sp__note">por que gravar a rejeição: se o mesmo <code>orders.created</code> for reprocessado depois de um reabastecimento, a decisão já existe, e um pedido cancelado nunca ganha reserva nem cobrança.</p>
+                  <div class="sp-controls">
+                    <button type="button" data-sp="prev" aria-label="passo anterior"><i class="fas fa-backward-step" aria-hidden="true"></i></button>
+                    <button type="button" data-sp="play" aria-pressed="false"><i class="fas fa-play" aria-hidden="true"></i> <span>reproduzir</span></button>
+                    <button type="button" data-sp="next" aria-label="próximo passo"><i class="fas fa-forward-step" aria-hidden="true"></i></button>
+                    <span class="sp-count" aria-live="polite"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- cenário C -->
+            <div class="tabs__panel" role="tabpanel" id="panel-c" aria-labelledby="tab-c" tabindex="0">
+              <h3 class="tabs__heading">pagamento recusado e compensação · e2e-03</h3>
+              <div class="sp" data-saga-player>
+                <div class="sp__stage" aria-hidden="true">
+                  <p class="sp__client"><i class="fas fa-arrow-right"></i> cliente http</p>
+                  <div class="sp__nodes">
+                    <div class="sp-node" data-node="orders"><span class="sp-node__label">pedido</span><strong>orders</strong><small>mysql</small><span class="sp-state" data-state="order">—</span></div>
+                    <div class="sp-node" data-node="inventory"><span class="sp-node__label">reserva</span><strong>inventory</strong><small>postgresql</small><span class="sp-state" data-state="reservation">—</span></div>
+                    <div class="sp-node" data-node="payments"><span class="sp-node__label">pagamento</span><strong>payments</strong><small>mysql</small><span class="sp-state" data-state="payment">—</span></div>
+                  </div>
+                  <div class="sp-bus"><span class="sp-bus__label">kafka</span><span class="sp-bus__track"><span class="sp-bus__event"></span></span></div>
+                </div>
+                <div>
+                  <ol class="sp-steps">
+                    <li data-actor="orders" data-order="PENDING" data-order-tone="wait"><button type="button"><span><span class="sp-steps__who">cliente → orders</span><span class="sp-steps__text">pedido <code>PENDING</code> e <code>orders.created</code> no outbox; resposta <code>201</code>.</span></span></button></li>
+                    <li data-actor="inventory" data-reservation="RESERVED" data-reservation-tone="wait" data-event="inventory.reserved"><button type="button"><span><span class="sp-steps__who">inventory</span><span class="sp-steps__text">reserva <code>RESERVED</code> (o saldo disponível cai) e <code>inventory.reserved</code> publicado.</span></span></button></li>
+                    <li data-actor="payments" data-payment="PENDING → PROCESSING" data-payment-tone="wait"><button type="button"><span><span class="sp-steps__who">payments</span><span class="sp-steps__text">pagamento <code>PENDING</code>; o worker chama o provedor simulado fora da transação.</span></span></button></li>
+                    <li data-actor="payments" data-tone="fail" data-payment="DENIED" data-payment-tone="fail" data-event="payments.denied" data-event-tone="fail"><button type="button"><span><span class="sp-steps__who">payments</span><span class="sp-steps__text">o provedor recusa (por exemplo, cartão acima de r$ 1.000,00): <code>DENIED</code> e <code>payments.denied</code>. uma recusa sempre vem do provedor; um timeout nunca é recusa.</span></span></button></li>
+                    <li data-actor="inventory" data-tone="comp" data-reservation="RELEASED" data-reservation-tone="comp" data-event="inventory.released" data-event-tone="comp"><button type="button"><span><span class="sp-steps__who">inventory · compensação</span><span class="sp-steps__text">consome <code>payments.denied</code>: <code>RESERVED → RELEASED</code>, a unidade volta ao saldo uma única vez, e <code>inventory.released</code> é publicado.</span></span></button></li>
+                    <li data-actor="orders" data-tone="comp" data-order="CANCELLATION_PENDING" data-order-tone="comp"><button type="button"><span><span class="sp-steps__who">orders (em paralelo)</span><span class="sp-steps__text">também consome <code>payments.denied</code> e passa a <code>CANCELLATION_PENDING</code>: o cancelamento está em curso, mas o estoque ainda não voltou.</span></span></button></li>
+                    <li data-actor="orders" data-tone="fail" data-order="CANCELLED" data-order-tone="fail"><button type="button"><span><span class="sp-steps__who">orders</span><span class="sp-steps__text">com a evidência da compensação (<code>inventory.released</code>), o pedido vai a <code>CANCELLED</code> (<code>PAYMENT_DENIED</code>). se a liberação chegar antes da recusa, vai direto, e a recusa atrasada vira no-op.</span></span></button></li>
+                  </ol>
+                  <p class="sp__note">a compensação não é um rollback acid: é uma nova operação de negócio, com transação, inbox e outbox próprios. por isso pode ser repetida, atrasada e auditada.</p>
+                  <div class="sp-controls">
+                    <button type="button" data-sp="prev" aria-label="passo anterior"><i class="fas fa-backward-step" aria-hidden="true"></i></button>
+                    <button type="button" data-sp="play" aria-pressed="false"><i class="fas fa-play" aria-hidden="true"></i> <span>reproduzir</span></button>
+                    <button type="button" data-sp="next" aria-label="próximo passo"><i class="fas fa-forward-step" aria-hidden="true"></i></button>
+                    <span class="sp-count" aria-live="polite"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="cs-subtitle" data-reveal>e quando o caminho não é feliz</h3>
+          <div class="cs-cards cs-cards--2" data-stagger>
+            <div class="cs-card card" data-reveal data-spot><h3>eventos duplicados · e2e-04, e2e-06</h3><p>o mesmo evento reentregue gera um efeito e um evento resultante em cada serviço. na auditoria, os 8 consumer groups foram rebobinados e reconsumiram tudo, com e sem a inbox: estados, saldos, pagamentos e cobranças ficaram idênticos.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>indisponibilidade temporária · e2e-05, 07, 11, 12</h3><p>com o kafka congelado, a api continua aceitando pedidos e o outbox segura os eventos. <code>kill -9</code> de um serviço: o processamento é retomado do estado confirmado. inventory fora durante uma recusa: o pedido espera em <code>CANCELLATION_PENDING</code> e a liberação acontece uma vez quando ele volta.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>falha persistente · e2e-12, e2e-16</h3><p>erro técnico: 8 entregas com backoff e depois a dlt. contrato inválido ou erro semântico: direto para a dlt, sem retry e sem bloquear a partição. a mensagem estacionada só volta por replay manual e auditado.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>timeout, atraso e reconciliação · e2e-08, 10, 17</h3><p>resposta perdida do provedor vira <code>UNKNOWN</code> e é reconciliada pela mesma chave, com uma única cobrança. eventos tardios que contradizem um estado terminal viram <code>ANOMALY</code>, sem efeito. a reconciliação local diagnostica pedidos parados; nada é cancelado por tempo.</p></div>
+          </div>
+        </section>
+
+        <!-- ==================== 08 · OUTBOX E INBOX ==================== -->
+        <section class="cs-section" id="consistencia">
+          <p class="eyebrow" data-reveal><span>08</span> consistência entre banco e mensageria</p>
+          <h2 class="title" data-split>transactional outbox <em>e inbox</em></h2>
+          <p class="section__sub" data-reveal>dois problemas clássicos, duas tabelas em cada serviço. o outbox impede perder um evento entre o commit e o broker; a inbox impede repetir um efeito quando a mensagem chega de novo.</p>
+
+          <div class="cs-cards cs-cards--2" data-stagger>
+            <div class="cs-card card" data-reveal data-spot><h3>o dual write problem</h3><p>se o serviço grava e depois publica, uma queda entre os dois perde o evento: o estoque foi reservado e ninguém fica sabendo. se publica e depois grava, um rollback deixa no kafka um fato que não aconteceu. não existe transação comum entre o banco e o broker.</p></div>
+            <div class="cs-card cs-card--accent card" data-reveal data-spot><h3>a solução: uma transação local</h3><p>a mudança de negócio e a linha em <code>outbox_events</code> são gravadas na mesma transação. <code>OutboxWriter.append</code> falha se não houver transação ativa. um relay publica depois, de forma assíncrona e com retry.</p></div>
+          </div>
+
+          <ol class="flow flow--wide" data-reveal aria-label="fluxo do outbox até a inbox do consumidor">
+            <li><span class="flow__who">produtor · transação local</span><p>estado de negócio + linha <code>PENDING</code> em <code>outbox_events</code>, com <code>traceparent</code> do momento do fato.</p></li>
+            <li><span class="flow__who">relay · claim</span><p>a cada 500 ms, transação curta com <code>FOR UPDATE SKIP LOCKED</code>: até 50 linhas viram <code>IN_FLIGHT</code> com <code>lease_owner</code> e lease de 60 s. um evento só é elegível se não houver anterior pendente do mesmo agregado.</p></li>
+            <li><span class="flow__who">relay · publicação fora da transação</span><p><code>delivery.timeout.ms</code> 30 s &lt; prazo do relay 40 s &lt; lease 60 s. nenhum lock fica preso durante i/o de rede.</p></li>
+            <li><span class="flow__who">relay · finalização com fencing</span><p><code>UPDATE … WHERE status='IN_FLIGHT' AND lease_owner=? AND attempts=?</code>: um relay antigo, que perdeu o lease, nunca marca <code>SENT</code> por cima do novo.</p></li>
+            <li><span class="flow__who">falhas</span><p>retriável: backoff exponencial com jitter até 60 s, sem limite de tentativas. problema do registro (tamanho, serialização): <code>PARKED</code>, visível, com alerta e reenfileirável por script. nunca apagado.</p></li>
+            <li><span class="flow__who">consumidor · inbox</span><p>a primeira instrução da transação é o insert em <code>processed_messages</code> com pk <code>(consumer_name, event_id)</code>. duplicata viola a pk, a transação é desfeita e o offset é confirmado sem efeito.</p></li>
+            <li><span class="flow__who">consumidor · efeito e próximo fato</span><p>inbox, mudança de estado e o próximo evento no outbox entram na mesma transação local. o offset só é confirmado depois do commit.</p></li>
+          </ol>
+
+          <div class="cs-cards cs-cards--3 cs-cards--tight" data-reveal>
+            <div class="cs-card"><h4>camada 1 · inbox</h4><p>deduplicação atômica com o efeito, por <code>eventId</code>, igual em mysql e postgresql. retenção de 30 dias, maior que os 14 da dlt.</p></div>
+            <div class="cs-card"><h4>camada 2 · constraints de negócio</h4><p><code>UNIQUE(stock_reservations.order_id)</code>, <code>UNIQUE(payments.order_id)</code> e <code>UNIQUE(provider_idempotency_key)</code>: protegem mesmo depois da purga da inbox.</p></div>
+            <div class="cs-card"><h4>camada 3 · transições guardadas</h4><p>lock de linha e máquina de estado: o mesmo fato com <code>eventId</code> novo vira <code>NO_OP</code>; um fato contraditório vira <code>ANOMALY</code>.</p></div>
+          </div>
+
+          <p class="case__note" data-reveal><i class="fas fa-circle-info" aria-hidden="true"></i>
+            <span><strong>o outbox não elimina duplicatas.</strong> se o relay morrer depois do ack do broker e antes de marcar <code>SENT</code>, o evento sai duas vezes com o mesmo <code>eventId</code>. isso foi reproduzido de ponta a ponta (e2e-15) e a inbox descartou a cópia, sem ponto de falha injetável no código de produção. na borda http, a mesma ideia: <code>Idempotency-Key</code> durável, 10 requisições simultâneas com a mesma chave geram 1 pedido.</span>
+          </p>
+        </section>
+
+        <!-- ==================== 09 · CONCORRÊNCIA ==================== -->
+        <section class="cs-section" id="concorrencia">
+          <p class="eyebrow" data-reveal><span>09</span> concorrência e integridade</p>
+          <h2 class="title" data-split>o último item, <em>vendido uma vez</em></h2>
+
+          <div class="cs-cards cs-cards--2" data-stagger>
+            <div class="cs-card card" data-reveal data-spot><h3>por que verificar antes não basta</h3><p>dois consumidores leem <code>available = 1</code> ao mesmo tempo, os dois decidem reservar e os dois gravam. com <code>READ COMMITTED</code> e mvcc, o ciclo ler-calcular-gravar perde uma atualização: overselling. a referência estudada tinha uma variante disso, ao deduplicar consultando o outbox antes do lock.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>o que o inventory faz</h3><p><code>SELECT … FOR UPDATE</code> na linha de <code>stock_levels</code> dentro da transação do consumidor, com <code>lock_timeout</code> de 2 s. a regra fica no domínio (<code>StockLevel.reserve</code>), e <code>CHECK (available &gt;= 0 AND reserved &gt;= 0 AND sold &gt;= 0)</code> é a última defesa. a decisão existente do pedido é lida depois do lock do saldo.</p></div>
+          </div>
+
+          <div class="threats" data-reveal>
+            <div class="threats__row threats__row--head"><span>risco</span><span>mecanismo e evidência</span></div>
+            <div class="threats__row"><span>overselling pelo último item</span><span>lock pessimista por produto · 12 threads por 1 unidade → 1 reserva (<code>StockConcurrencyIT</code>)</span></div>
+            <div class="threats__row"><span>produto escasso sob disputa</span><span>20 threads por 5 unidades → no máximo 5 · na saga completa, 6 compradores e 2 unidades → 2 <code>CONFIRMED</code>, 4 <code>CANCELLED</code> sem pagamento</span></div>
+            <div class="threats__row"><span>reserva duplicada</span><span><code>UNIQUE(order_id)</code> + inbox · 8 entregas simultâneas do mesmo evento → 1 efeito</span></div>
+            <div class="threats__row"><span>confirmação e compensação ao mesmo tempo</span><span>lock da reserva e transição só a partir de <code>RESERVED</code> · exatamente uma das duas é aplicada</span></div>
+            <div class="threats__row"><span>deadlock</span><span>ordem fixa de locks em todos os fluxos: <code>stock_levels</code> → <code>stock_reservations</code></span></div>
+            <div class="threats__row"><span>eventos do mesmo pedido em paralelo</span><span><code>SELECT … FOR UPDATE</code> na linha do pedido no orders: cada evento decide sobre o último estado confirmado</span></div>
+            <div class="threats__row"><span>dois workers no mesmo pagamento</span><span>claim com <code>SKIP LOCKED</code>, lease de 30 s e gravação condicional a <code>attempt_count</code> · duas jvms, 12 pedidos → 1 pagamento e 1 cobrança por pedido</span></div>
+          </div>
+          <p class="tabs__caption" data-reveal>trade-off assumido: pedidos do mesmo produto são serializados (hot row). o benchmark mediu a contenção: 20 pedidos/s no mesmo produto tiveram p95 de saga de 2,11 s, igual ao cenário distribuído. a alternativa registrada, se a medição mudar, é o update condicional atômico ou estoque particionado.</p>
+        </section>
+
+        <!-- ==================== 10 · RESILIÊNCIA ==================== -->
+        <section class="cs-section" id="resiliencia">
+          <p class="eyebrow" data-reveal><span>10</span> resiliência e engenharia de confiabilidade</p>
+          <h2 class="title" data-split>nunca decidir <em>sem evidência</em></h2>
+          <p class="section__sub" data-reveal>falhas técnicas, de contrato e de negócio têm tratamentos diferentes. a regra que atravessa o projeto: um prazo excedido nunca gera cancelamento, recusa ou liberação automática.</p>
+
+          <div class="threats" data-reveal>
+            <div class="threats__row threats__row--head"><span>mecanismo</span><span>o que garante · limite conhecido</span></div>
+            <div class="threats__row"><span>retry bloqueante no consumidor</span><span>erro técnico: 8 entregas, backoff de 1 s a 30 s com jitter, cerca de 91 s de espera. preserva a ordem por chave · é um limite de tentativas, não garantia de recuperação</span></div>
+            <div class="threats__row"><span>dead letter topic por assinatura</span><span><code>&lt;tópico&gt;.&lt;serviço&gt;.dlt</code> com <code>x-error-category</code> (<code>TECHNICAL</code>, <code>CONTRACT</code>, <code>SEMANTIC</code>). se a escrita na dlt falhar, o offset não é confirmado</span></div>
+            <div class="threats__row"><span>replay auditado (<code>ops-cli</code>)</span><span>só <code>TECHNICAL</code>, só para o tópico que dá nome à dlt, com motivo, portão de prontidão, auditoria em tópico próprio e no máximo 3 replays · o mesmo <code>eventId</code> volta, e a inbox garante um efeito</span></div>
+            <div class="threats__row"><span><code>UNKNOWN</code> no pagamento</span><span>timeout, erro técnico ou lease vencido nunca viram recusa · consulta de status com a mesma chave, backoff de 5 s a 5 min, revisão manual após 30 min, valor conferido</span></div>
+            <div class="threats__row"><span>lease e fencing</span><span>dois relays ou dois workers nunca finalizam a mesma linha · o claim tem prazo e a gravação final confere o dono</span></div>
+            <div class="threats__row"><span>reconciliação local</span><span>cada serviço olha só o próprio estado: pedidos parados (<code>stalled_since</code>), reservas antigas, invariante de saldo e divergências com o provedor · só diagnostica</span></div>
+            <div class="threats__row"><span>timeouts de conexão</span><span><code>socketTimeout</code> 30 s, <code>connectTimeout</code> 5 s, lock 2 s, <code>validation-timeout</code> 2 s · com o banco congelado, a api responde 503 em tempo limitado</span></div>
+          </div>
+
+          <h3 class="cs-subtitle" data-reveal>falha prolongada, executada na stack local</h3>
+          <ol class="outage" data-stagger aria-label="linha do tempo de uma falha prolongada do banco do inventory">
+            <li data-reveal style="--c: var(--tone-comp)"><span class="outage__tag">t = 0</span><strong>postgresql pausado</strong><p>um pedido chega; o <code>orders.created</code> não consegue ser processado pelo inventory.</p></li>
+            <li data-reveal style="--c: var(--tone-comp)"><span class="outage__tag">retry automático</span><strong>8 entregas</strong><em>~91 s só de espera</em><p>cada tentativa também espera o timeout do banco antes de falhar.</p></li>
+            <li data-reveal style="--c: var(--tone-fail)"><span class="outage__tag">estacionado</span><strong>dlt</strong><em>147 s a 171 s</em><p>o registro vai para <code>orders.created.inventory-service.dlt</code>; o pedido segue <code>PENDING</code>.</p></li>
+            <li data-reveal style="--c: var(--cyan)"><span class="outage__tag">banco volta</span><strong>nada é reprocessado sozinho</strong><p>por desenho: a dlt não vira retry infinito nem esconde falhas permanentes.</p></li>
+            <li data-reveal style="--c: var(--violet)"><span class="outage__tag">operador</span><strong>replay auditado</strong><p><code>ops-cli</code> confere a causa e a prontidão, registra motivo e operador e reenvia o mesmo <code>eventId</code>.</p></li>
+            <li data-reveal style="--c: var(--tone-ok)"><span class="outage__tag">desfecho</span><strong>pedido CONFIRMED</strong><p>um único efeito; um segundo replay seria descartado pela inbox.</p></li>
+          </ol>
+          <p class="tabs__caption" data-reveal>reproduzível com <code>scripts/demo-long-outage.sh</code> e provado em <code>ReliabilityIT</code>. o vídeo mostra essa sequência em tempo acelerado (145 s reais). a recuperação depois da dlt é manual por decisão (adr-017); a alternativa de pausar o consumidor em vez de estacionar ficou registrada para quando o volume de dlt se mostrar caro.</p>
+        </section>
+
+        <!-- ==================== 11 · OBSERVABILIDADE ==================== -->
+        <section class="cs-section" id="observabilidade">
+          <p class="eyebrow" data-reveal><span>11</span> observabilidade distribuída</p>
+          <h2 class="title" data-split>três serviços, um pedido e <em>um único trace</em></h2>
+          <p class="section__sub" data-reveal>na coreografia o fluxo está espalhado; sem correlação, depurar um pedido parado é inviável. a observabilidade aqui é parte do desenho, não um painel decorativo.</p>
+
+          <div class="cs-cards cs-cards--3" data-stagger>
+            <div class="cs-card card" data-reveal data-spot><i class="fas fa-route" aria-hidden="true"></i><h3>traces</h3><p>o contexto viaja com o fato: o <code>traceparent</code> é gravado na linha do outbox (e na do pagamento), o relay publica num span filho e o consumidor continua pelo header kafka. relay em outra thread ou reinício não quebram o trace.</p></div>
+            <div class="cs-card card" data-reveal data-spot><i class="fas fa-align-left" aria-hidden="true"></i><h3>logs</h3><p>json estruturado com <code>traceId</code>, <code>spanId</code>, <code>orderId</code>, <code>eventId</code> e <code>topic</code>. no loki, o <code>trace_id</code> de um trace do jaeger traz os logs dos três serviços.</p></div>
+            <div class="cs-card card" data-reveal data-spot><i class="fas fa-gauge-high" aria-hidden="true"></i><h3>métricas</h3><p>duração da saga p50/p95 por histograma, backlog e idade do outbox, lag por assinatura, dlts e pagamentos <code>UNKNOWN</code>, sem nenhum identificador como label. 37 regras com testes <code>promtool</code> no ci.</p></div>
+          </div>
+
+          <div class="shots" data-stagger style="margin-top: 22px">
+            <figure class="shot card" data-reveal data-spot>
+              <a href="assets/saga-commerce/jaeger-trace-confirmed.webp" target="_blank" rel="noopener"><img src="assets/saga-commerce/jaeger-trace-confirmed.webp" width="1400" height="674" loading="lazy" decoding="async" alt="jaeger: trace de um pedido confirmado com 20 spans em 3 serviços, do post /api/v1/orders até a confirmação da reserva" /></a>
+              <figcaption><b>jaeger</b>um pedido aprovado: um trace, 3 serviços e 20 spans, do <code>POST</code> à confirmação da reserva (2,2 s).</figcaption>
+            </figure>
+            <figure class="shot card" data-reveal data-spot>
+              <a href="assets/saga-commerce/loki-logs-by-trace.webp" target="_blank" rel="noopener"><img src="assets/saga-commerce/loki-logs-by-trace.webp" width="1400" height="875" loading="lazy" decoding="async" alt="grafana explore com o loki: consulta pelo trace_id do pedido mostrando os logs dos três serviços" /></a>
+              <figcaption><b>loki</b>os logs do mesmo pedido nos três serviços, encontrados pelo <code>trace_id</code>.</figcaption>
+            </figure>
+            <figure class="shot card" data-reveal data-spot>
+              <a href="assets/saga-commerce/grafana-saga-overview.webp" target="_blank" rel="noopener"><img src="assets/saga-commerce/grafana-saga-overview.webp" width="1400" height="1339" loading="lazy" decoding="async" alt="grafana, dashboard saga overview: pedidos por desfecho, duração da saga p50 e p95, passos locais e pedidos parados" /></a>
+              <figcaption><b>grafana · saga overview</b>pedidos por desfecho, duração p50/p95, passos locais e pedidos parados.</figcaption>
+            </figure>
+            <figure class="shot card" data-reveal data-spot>
+              <a href="assets/saga-commerce/grafana-kafka-outbox.webp" target="_blank" rel="noopener"><img src="assets/saga-commerce/grafana-kafka-outbox.webp" width="1400" height="1461" loading="lazy" decoding="async" alt="grafana, dashboard kafka e messaging: linhas do outbox por estado, idade do evento mais antigo, publicações e lag por assinatura" /></a>
+              <figcaption><b>grafana · kafka &amp; messaging</b>outbox por estado, idade do evento mais antigo, publicações e lag.</figcaption>
+            </figure>
+          </div>
+          <p class="shots__note" data-reveal>capturas reais da stack local, recortadas e redimensionadas, sem alteração de valores. os testes não aceitam o trace id pela palavra do serviço: ele é lido do outbox das três bases, dos headers kafka e da api do jaeger, e os três precisam concordar. alertas observados na stack real: <code>OutboxEventsWaiting</code> disparou com o kafka parado e resolveu sozinho; <code>DeadLetterNewArrivals</code> disparou com um registro de contrato inválido.</p>
+        </section>
+
+        <!-- ==================== 12 · TESTES E QUALIDADE ==================== -->
+        <section class="cs-section" id="qualidade">
+          <p class="eyebrow" data-reveal><span>12</span> testes automatizados e qualidade</p>
+          <h2 class="title" data-split><em>550</em> testes, com bancos e kafka reais</h2>
+          <p class="section__sub" data-reveal>
+            gate de <code>./mvnw clean verify</code> no commit
+            <a class="cs-link" href="https://github.com/GuilhermeDoSantoss/projeto-padrao-saga-coreagrafada/commit/ba06cf6" target="_blank" rel="noopener">ba06cf6</a>
+            em 15/12/2026, repetido em <code>6823442</code> com o mesmo resultado: 0 falhas, spotbugs sem achados, spotless sem violações.
+          </p>
+
+          <ul class="suites" data-reveal>
+            <li style="--w:100%"><span class="suites__name">unitários e de arquitetura <small>junit 6, mockito, archunit</small></span><span class="suites__count" data-count="330">330</span></li>
+            <li style="--w:59.4%"><span class="suites__name">integração <small>testcontainers: mysql, postgresql e kafka reais</small></span><span class="suites__count" data-count="196">196</span></li>
+            <li style="--w:7.3%"><span class="suites__name">ponta a ponta <small>três jars reais, inclusive 5 de observabilidade</small></span><span class="suites__count" data-count="24">24</span></li>
+          </ul>
+
+          <h3 class="cs-subtitle" data-reveal>o que os testes provam, não só quantos são</h3>
+          <div class="cs-cards cs-cards--3 cs-cards--tight" data-reveal>
+            <div class="cs-card"><h4>fluxos</h4><p>os três desfechos com eventos validados no json schema e a cadeia de <code>causationId</code> conferida (<code>SagaFlowsIT</code>).</p></div>
+            <div class="cs-card"><h4>idempotência</h4><p>reentrega nos 8 consumer groups com e sem a inbox; relay morto depois do ack; mesma chave http com outro corpo → 409.</p></div>
+            <div class="cs-card"><h4>concorrência</h4><p>12 e 20 threads pelo estoque, entregas concorrentes contraditórias, duas jvms do payments no mesmo grupo.</p></div>
+            <div class="cs-card"><h4>falhas reais</h4><p><code>docker pause</code> no kafka e nos bancos, <code>kill -9</code> de serviços, provedor indisponível e resposta perdida.</p></div>
+            <div class="cs-card"><h4>arquitetura</h4><p>archunit nos três serviços, no <code>messaging-support</code> e no <code>ops-cli</code>: domínio sem frameworks, adaptadores só por casos de uso.</p></div>
+            <div class="cs-card"><h4>regressão</h4><p>cada defeito das revisões ganhou um teste que falhou antes da correção; o vermelho foi observado.</p></div>
+          </div>
+
+          <div class="threats" data-reveal style="margin-top: 28px">
+            <div class="threats__row threats__row--head"><span>verificação</span><span>resultado registrado</span></div>
+            <div class="threats__row"><span>cenários de ponta a ponta</span><span>19 de 20 validados; o 20º (redis indisponível) não se aplica, porque redis não faz parte da v1</span></div>
+            <div class="threats__row"><span>smoke na stack docker</span><span>funcional 76/76 · observabilidade 34/34</span></div>
+            <div class="threats__row"><span>cobertura jacoco (informativa, linhas)</span><span>orders 92,9% · inventory 94,5% · payments 88,3% · messaging-support 81,5% · ops-cli 76,0%</span></div>
+            <div class="threats__row"><span>análise estática e formatação</span><span>spotbugs 0 achados, sem exclusões novas · spotless · maven enforcer</span></div>
+            <div class="threats__row"><span>segurança da cadeia</span><span>gitleaks no histórico · scanner osv: 0 avisos em 156 dependências de runtime · dependency review</span></div>
+            <div class="threats__row"><span>ci</span><span>4 checks obrigatórios em <code>main</code>: build e testes de unidade, integração, gitleaks e dependency review</span></div>
+          </div>
+
+          <h3 class="cs-subtitle" data-reveal>performance medida (k6, taxa constante)</h3>
+          <div class="ctable ctable--4" data-reveal role="table" aria-label="resultados do benchmark">
+            <div class="ctable__row ctable__row--head" role="row"><span role="columnheader">cenário</span><span role="columnheader">taxa</span><span role="columnheader">saga p50 / p95</span><span role="columnheader">http p95 (servidor)</span></div>
+            <div class="ctable__row" role="row"><span role="cell">moderate</span><span role="cell" data-label="taxa">20 pedidos/s</span><span role="cell" data-label="saga">1,52 s / 2,14 s</span><span role="cell" data-label="http">13 ms</span></div>
+            <div class="ctable__row" role="row"><span role="cell">hot-product (1 produto)</span><span role="cell" data-label="taxa">20 pedidos/s</span><span role="cell" data-label="saga">1,49 s / 2,11 s</span><span role="cell" data-label="http">12 ms</span></div>
+            <div class="ctable__row" role="row"><span role="cell">denied (compensação)</span><span role="cell" data-label="taxa">10 pedidos/s</span><span role="cell" data-label="saga">1,50 s / 2,20 s</span><span role="cell" data-label="http">12 ms</span></div>
+            <div class="ctable__row" role="row"><span role="cell">kafka congelado por 30 s</span><span role="cell" data-label="taxa">10 pedidos/s</span><span role="cell" data-label="saga">1,73 s / 28,9 s</span><span role="cell" data-label="http">11 ms, nenhum pedido perdido</span></div>
+          </div>
+          <p class="tabs__caption" data-reveal>uma máquina de 4 vcpus compartilhada com bancos, kafka e observabilidade: resultados deste ambiente, não promessa de capacidade. a medição encontrou um gargalo real: o worker de pagamento limitava a saga a cerca de 10 pagamentos/s, com p95 de 66 s a 20 pedidos/s. depois da correção, 2,14 s. os slos derivados continuam candidatos, sem calibração com tráfego real.</p>
+        </section>
+
+        <!-- ==================== 13 · INFRAESTRUTURA ==================== -->
+        <section class="cs-section" id="infra">
+          <p class="eyebrow" data-reveal><span>13</span> infraestrutura, docker e devops</p>
+          <h2 class="title" data-split>reproduzível, <em>em hardware limitado</em></h2>
+          <p class="section__sub" data-reveal>o projeto foi desenhado para caber num notebook com cerca de 4 gb de ram e um celeron de 2 núcleos sem avx. a stack completa e a suíte e2e rodam em ambiente com mais recursos e no ci.</p>
+
+          <div class="cs-cards cs-cards--3" data-stagger>
+            <div class="cs-card card" data-reveal data-spot><i class="fab fa-docker" aria-hidden="true"></i><h3>perfis do compose</h3><p><code>core</code> (kafka kraft, mysql, postgresql), <code>observability</code> (collector, jaeger, loki, prometheus, grafana) e <code>tools</code> (kafka ui). versões fixadas, sem <code>latest</code>, e <code>mem_limit</code> em todos os contêineres.</p></div>
+            <div class="cs-card card" data-reveal data-spot><i class="fas fa-memory" aria-hidden="true"></i><h3>baixa memória</h3><p>heap do kafka reduzido, mysql sem <code>performance_schema</code>, buffers menores, jvms com <code>SerialGC</code>. os três serviços com o perfil <code>core</code> usam cerca de 1,4 gib em repouso. sem imagens nativas, por causa da cpu sem avx.</p></div>
+            <div class="cs-card card" data-reveal data-spot><i class="fas fa-shield-halved" aria-hidden="true"></i><h3>superfície reduzida</h3><p>portas presas em <code>127.0.0.1</code>, actuator numa porta de gerência separada, corpo limitado a 16 kb, um usuário de banco por serviço, nenhum segredo versionado (<code>scripts/init-env.sh</code> gera o <code>.env</code>).</p></div>
+            <div class="cs-card card" data-reveal data-spot><i class="fas fa-code-branch" aria-hidden="true"></i><h3>github actions</h3><p>jobs de build com unidade, arquitetura, spotless e spotbugs; integração com testcontainers e e2e; gitleaks; dependency review. actions fixadas por commit e distribuição do maven com sha-256.</p></div>
+            <div class="cs-card card" data-reveal data-spot><i class="fas fa-database" aria-hidden="true"></i><h3>liquibase</h3><p>changesets em sql formatado por serviço. a licença fsl da linha 5.x foi analisada num adr próprio: compatível com um portfólio não comercial, com analytics desligado.</p></div>
+            <div class="cs-card card" data-reveal data-spot><i class="fas fa-terminal" aria-hidden="true"></i><h3>scripts de operação</h3><p><code>infra-up</code>, <code>start-services</code>, <code>smoke-test</code>, <code>observability-smoke</code>, <code>demo-saga-flows</code>, <code>demo-long-outage</code>, <code>outbox-requeue</code> e o <code>ops-cli</code> das dlts.</p></div>
+          </div>
+          <p class="tabs__caption" data-reveal>não há deploy em nuvem, kubernetes nem infraestrutura de produção: é uma demonstração local, com o caminho de endurecimento documentado (oauth2, tls, acls no kafka, secret manager).</p>
+        </section>
+
+        <!-- ==================== 14 · DECISÕES ==================== -->
+        <section class="cs-section" id="decisoes">
+          <p class="eyebrow" data-reveal><span>14</span> engineering decisions &amp; trade-offs</p>
+          <h2 class="title" data-split>nenhuma decisão <em>sem consequência</em></h2>
+          <p class="section__sub" data-reveal>17 adrs registram contexto, alternativas, consequências e quando reavaliar. as que mais moldaram o sistema:</p>
+
+          <div class="decisions" data-stagger>
+            <details class="decision card" data-reveal open>
+              <summary><span>saga coreografada, sem orquestrador</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+              <dl><div><dt>contexto e problema</dt><dd>coordenar transações locais e compensações entre três bancos sem 2pc/xa.</dd></div><div><dt>decisão e justificativa</dt><dd>cada serviço reage a fatos; o fluxo tem três participantes e é linear, o caso em que coreografia é adequada.</dd></div><div><dt>trade-off e reavaliação</dt><dd>fluxo distribuído e mais difícil de rastrear, compensado por observabilidade forte. reavaliar com mais de cinco passos ou ramificações.</dd></div></dl>
+            </details>
+            <details class="decision card" data-reveal>
+              <summary><span>at-least-once com efeitos idempotentes, em vez de exactly-once</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+              <dl><div><dt>contexto e problema</dt><dd>os efeitos acontecem em bancos, fora do alcance das transações do kafka.</dd></div><div><dt>decisão e justificativa</dt><dd>entrega at-least-once ponta a ponta, commit manual depois do banco, e idempotência em toda parte.</dd></div><div><dt>trade-off e reavaliação</dt><dd>idempotência obrigatória em todos os consumidores. eos faria sentido em stream processing kafka → kafka.</dd></div></dl>
+            </details>
+            <details class="decision card" data-reveal>
+              <summary><span>outbox por polling, não cdc</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+              <dl><div><dt>contexto e problema</dt><dd>dual write entre banco e broker.</dd></div><div><dt>decisão e justificativa</dt><dd>outbox na mesma transação e relay a cada 500 ms com lease e fencing. debezium e kafka connect não cabiam em 4 gb.</dd></div><div><dt>trade-off e reavaliação</dt><dd>até um intervalo de polling de latência por salto, escrita extra e tabela que cresce (purga de <code>SENT</code> após 7 dias). avaliar cdc se a vazão exigir.</dd></div></dl>
+            </details>
+            <details class="decision card" data-reveal>
+              <summary><span>inbox transacional em três camadas</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+              <dl><div><dt>contexto e problema</dt><dd>reentregas são normais; consultar antes de inserir deixa uma corrida.</dd></div><div><dt>decisão e justificativa</dt><dd>insert da inbox como primeira instrução, constraints de negócio e transições guardadas: defesa em profundidade.</dd></div><div><dt>trade-off e reavaliação</dt><dd>um insert a mais por mensagem e uma tabela para purgar. consumidores sem estado poderiam dispensar a inbox.</dd></div></dl>
+            </details>
+            <details class="decision card" data-reveal>
+              <summary><span>cancelar só com evidência da compensação</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+              <dl><div><dt>contexto e problema</dt><dd><code>payments.denied</code> vai a dois consumidores e não existe ordem entre tópicos.</dd></div><div><dt>decisão e justificativa</dt><dd>orders também consome a recusa e mostra <code>CANCELLATION_PENDING</code>; só cancela com <code>inventory.released</code>.</dd></div><div><dt>trade-off e reavaliação</dt><dd>mais acoplamento ao contrato do payments em troca de estado honesto e robustez a qualquer intercalação.</dd></div></dl>
+            </details>
+            <details class="decision card" data-reveal>
+              <summary><span>lock pessimista no estoque</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+              <dl><div><dt>contexto e problema</dt><dd>overselling sob concorrência, com a regra testável no domínio.</dd></div><div><dt>decisão e justificativa</dt><dd><code>SELECT … FOR UPDATE</code>; o lock otimista geraria tempestade de retries justamente no produto disputado.</dd></div><div><dt>trade-off e reavaliação</dt><dd>hot row: pedidos do mesmo produto são serializados. medido sem impacto a 20 pedidos/s.</dd></div></dl>
+            </details>
+            <details class="decision card" data-reveal>
+              <summary><span>provedor simulado com estado durável e <code>UNKNOWN</code></span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+              <dl><div><dt>contexto e problema</dt><dd>demonstrar timeout e resposta perdida sem dinheiro real e sem transação aberta durante a chamada.</dd></div><div><dt>decisão e justificativa</dt><dd>porta <code>PaymentProviderPort</code>, simulador com tabela própria, worker em duas etapas e reconciliação pela mesma chave.</dd></div><div><dt>trade-off e reavaliação</dt><dd>mais estados e um worker a mais. provedores reais diferem na semântica de idempotência: um adapter real precisaria de contrato próprio.</dd></div></dl>
+            </details>
+            <details class="decision card" data-reveal>
+              <summary><span>dlt com replay manual e auditado</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+              <dl><div><dt>contexto e problema</dt><dd>depois de ~91 s de retry, uma falha longa estaciona a mensagem, e nada a reprocessa quando o banco volta.</dd></div><div><dt>decisão e justificativa</dt><dd>replay agendado viraria retry infinito; endpoint http exigiria autenticação. o <code>ops-cli</code> fala só com o kafka, com auditoria durável.</dd></div><div><dt>trade-off e reavaliação</dt><dd>recuperação manual por desenho. reavaliar com autenticação na plataforma ou volume que exija replay em lote.</dd></div></dl>
+            </details>
+            <details class="decision card" data-reveal>
+              <summary><span>redis fora da v1</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+              <dl><div><dt>contexto e problema</dt><dd>a referência usava redis para idempotência, com chave queimada antes da validação e comportamento fail-open.</dd></div><div><dt>decisão e justificativa</dt><dd>idempotência durável no mysql, na mesma transação do pedido; leitura por pk é barata na escala da demo.</dd></div><div><dt>trade-off e reavaliação</dt><dd>menos um componente e nenhum caminho de consistência dependente de cache. reavaliar se a medição mostrar leitura como gargalo.</dd></div></dl>
+            </details>
+            <details class="decision card" data-reveal>
+              <summary><span>sem autenticação na v1, de forma explícita</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+              <dl><div><dt>contexto e problema</dt><dd>demonstração local, sem frontend e sem usuários reais.</dd></div><div><dt>decisão e justificativa</dt><dd>nada de jwt decorativo: superfície mínima e honesta, com checklist de exposição pública documentado.</dd></div><div><dt>trade-off e reavaliação</dt><dd>não está pronto para exposição pública. reavaliar com frontend, usuários reais ou acesso fora do localhost.</dd></div></dl>
+            </details>
+          </div>
+        </section>
+
+        <!-- ==================== 15 · METODOLOGIA ==================== -->
+        <section class="cs-section" id="metodologia">
+          <p class="eyebrow" data-reveal><span>15</span> metodologia de desenvolvimento</p>
+          <h2 class="title" data-split>fases, microtarefas <em>e gates</em></h2>
+          <p class="section__sub" data-reveal>cada funcionalidade complexa foi dividida em entregas pequenas, cada uma com objetivo, critério de aceite verificável, testes, revisão técnica e evidência de execução, antes de entrar em <code>main</code> por pull request com os checks obrigatórios.</p>
+
+          <div class="phases" data-stagger>
+            <article class="phase card" data-reveal data-spot>
+              <div class="phase__head"><h3>fase 0 · discovery e system design</h3><span>pr #2</span></div>
+              <p>análise crítica de uma implementação de referência com achados por arquivo e linha, leitura do system design workbook, blueprint, invariantes, máquinas de estado, catálogo dos 7 eventos, estratégia de testes e 16 adrs, com revisão de tech lead e de produto.</p>
+              <ul class="phase__meta"><li>11 diagramas mermaid validados</li><li>0 links quebrados</li></ul>
+            </article>
+            <article class="phase card" data-reveal data-spot>
+              <div class="phase__head"><h3>fase 1 · foundation &amp; infrastructure</h3><span>pr #1, #14</span></div>
+              <p>maven multi-módulo com wrapper, java 21 exigido pelo enforcer, compose com perfis e versões fixadas, testcontainers e ci com varredura de segredos.</p>
+              <ul class="phase__meta"><li class="is-gate">gate: 70 testes</li></ul>
+            </article>
+            <article class="phase card" data-reveal data-spot>
+              <div class="phase__head"><h3>fase 2 · orders service</h3><span>pr #17, #26</span></div>
+              <p>api rest com problem details, idempotency-key durável, aggregate <code>Order</code>, o outbox e o relay no <code>messaging-support</code>, o primeiro contrato json schema e quality gates (spotless, spotbugs, jacoco).</p>
+              <ul class="phase__meta"><li>revisão independente</li><li>claim do relay corrigido no mysql</li><li class="is-gate">gate: 177 testes</li></ul>
+            </article>
+            <article class="phase card" data-reveal data-spot>
+              <div class="phase__head"><h3>fase 3 · inventory service</h3><span>pr #34</span></div>
+              <p>catálogo e saldos em postgresql, lock pessimista, inbox genérica, decisão <code>REJECTED</code> durável e dlts por assinatura, antecipadas porque sem elas o handler padrão descartaria mensagens.</p>
+              <ul class="phase__meta"><li>12 e 20 threads pelo último item</li><li>dlt antes do previsto</li></ul>
+            </article>
+            <article class="phase card" data-reveal data-spot>
+              <div class="phase__head"><h3>fase 4 · payments e saga completa</h3><span>pr #35</span></div>
+              <p>provedor simulado com estado durável, worker com lease, <code>UNKNOWN</code> e reconciliação, e os três desfechos de ponta a ponta com os três jars reais.</p>
+              <ul class="phase__meta"><li class="is-gate">gate: 393 testes</li><li>11 cenários e2e</li></ul>
+            </article>
+            <article class="phase card" data-reveal data-spot>
+              <div class="phase__head"><h3>fase 5 · reliability engineering</h3><span>pr #37 · auditoria #38</span></div>
+              <p>falhas reais (pause, kill -9), replay auditado com o <code>ops-cli</code>, reconciliação local que só diagnostica, purga do outbox e da inbox. a auditoria geral de <code>main</code> acrescentou reentrega nos 8 grupos e duas jvms.</p>
+              <ul class="phase__meta"><li class="is-gate">gate: 426 testes</li><li>18 cenários e2e</li></ul>
+            </article>
+            <article class="phase card" data-reveal data-spot>
+              <div class="phase__head"><h3>fase 6 · observability engineering</h3><span>pr #40</span></div>
+              <p>opentelemetry com contexto gravado no outbox, logs json para o loki, métricas sem identificadores como label, 4 dashboards e testes e2e que provam um trace por pedido.</p>
+              <ul class="phase__meta"><li class="is-gate">gate: 487 testes</li><li>+5 e2e de observabilidade</li></ul>
+            </article>
+            <article class="phase card" data-reveal data-spot>
+              <div class="phase__head"><h3>fase 7 · revisão final e portfólio</h3><span>pr #41, #42, #43</span></div>
+              <p>revisões independentes de código, segurança, arquitetura e performance, com triagem e teste vermelho antes de cada correção; benchmark com k6, slos candidatos e 37 regras de alerta; readme, diagramas, roteiros e a gravação desta demonstração.</p>
+              <ul class="phase__meta"><li class="is-gate">gate: 512 → 550 testes</li><li>19 de 20 cenários e2e</li></ul>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== 16 · DESAFIOS ==================== -->
+        <section class="cs-section" id="desafios">
+          <p class="eyebrow" data-reveal><span>16</span> principais desafios técnicos</p>
+          <h2 class="title" data-split>defeitos reais, <em>encontrados e provados</em></h2>
+          <p class="section__sub" data-reveal>cada um foi confirmado no código ou medido, ganhou um teste que falhava antes da correção e só então foi corrigido.</p>
+
+          <div class="cs-cards cs-cards--2" data-stagger>
+            <div class="cs-card card" data-reveal data-spot><h3>o claim que travava tudo</h3><p><strong>risco:</strong> relays concorrentes sem trabalho. a consulta com <code>OR</code> e <code>ORDER BY created_at</code> fazia filesort no mysql e travava todas as linhas elegíveis antes do <code>LIMIT</code>. <strong>solução:</strong> duas consultas ordenadas pelo índice <code>(status, next_attempt_at)</code>. <strong>prova:</strong> <code>aClaimLocksOnlyTheRowsItReturns</code>, vermelho no mysql antes da correção.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>o lote maior que o lease</h3><p><strong>risco:</strong> publicação duplicada por dois relays. 50 registros × <code>max.block.ms</code> podiam passar do lease. <strong>solução:</strong> o prazo do ciclo começa antes dos envios, e o lote para no primeiro erro síncrono retriável. <strong>prova:</strong> teste dedicado no relay.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>o gargalo que só a medição mostrou</h3><p><strong>risco:</strong> saga lenta sob carga. o worker de pagamento processava um lote de 10 por segundo. <strong>solução:</strong> drenar o backlog em vários lotes por ciclo. <strong>resultado:</strong> a 20 pedidos/s, p95 de 65,8 s para 2,14 s e fila esvaziada em 2 s em vez de 70 s.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>pagamento retomado para sempre</h3><p><strong>risco:</strong> um defeito do provedor deixava o pagamento <code>PROCESSING</code>, retomado a cada lease, sem backoff. <strong>solução:</strong> vira <code>UNKNOWN</code> com revisão manual imediata e reconciliação pela mesma chave, sem segunda autorização. <strong>prova:</strong> cenário <code>sim-bug-</code>.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>decisão do provedor com outro valor</h3><p><strong>risco:</strong> fechar um <code>UNKNOWN</code> com uma autorização registrada para outro valor. <strong>solução:</strong> a consulta de status traz o valor; divergência vai para revisão manual e alerta. <strong>prova:</strong> <code>aDecisionRecordedForAnotherAmountIsNeverAccepted</code>.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>reconciliação que travava 2.881 linhas</h3><p><strong>risco:</strong> bloquear consumidores. medido no mysql 8.4 com 3.000 pedidos: devolvia 100 linhas e travava 2.881. <strong>solução:</strong> candidatos lidos sem lock, cada um travado por id com <code>SKIP LOCKED</code> numa transação curta.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>replay redirecionável</h3><p><strong>risco:</strong> o destino do replay vinha de um header que qualquer produtor da dlt controla. <strong>solução:</strong> só o tópico que dá nome à dlt é aceito. <strong>prova:</strong> <code>aForgedOriginHeaderCannotRedirectTheReplayToAnotherTopic</code>.</p></div>
+            <div class="cs-card card" data-reveal data-spot><h3>observabilidade que derrubava o sistema</h3><p><strong>risco:</strong> com o broker fora, a consulta do cluster id da observação do produtor bloqueava o relay por cerca de 30 s; no benchmark, o jaeger morreu por falta de memória. <strong>solução:</strong> timeouts de 3 s no <code>KafkaAdmin</code> e jaeger limitado a 2.000 traces.</p></div>
+          </div>
+        </section>
+
+        <!-- ==================== 17 · RESULTADOS, LIMITES E LINKS ==================== -->
+        <section class="cs-section" id="estado">
+          <p class="eyebrow" data-reveal><span>17</span> resultados, limites e aprendizados</p>
+          <h2 class="title" data-split>o que está provado <em>e o que não é</em></h2>
+
+          <div class="status" data-stagger>
+            <article class="status__col card" data-reveal data-spot>
+              <span class="pill pill--live"><span class="badge__dot" aria-hidden="true"></span> implementado e validado</span>
+              <ul class="highlights highlights--single">
+                <li>três desfechos da saga com compensação, de ponta a ponta</li>
+                <li>outbox, inbox, idempotência http e concorrência no estoque</li>
+                <li>retry, dlt, replay auditado e <code>UNKNOWN</code> reconciliado</li>
+                <li>um trace por pedido, logs correlacionados e 4 dashboards</li>
+              </ul>
+            </article>
+            <article class="status__col card" data-reveal data-spot>
+              <span class="pill pill--accent">limites conhecidos</span>
+              <ul class="highlights highlights--single">
+                <li>execução local; sem autenticação na api</li>
+                <li>pagamentos simulados, sem dinheiro real</li>
+                <li>kafka com um broker, sem alta disponibilidade</li>
+                <li>jaeger em memória; slos candidatos, não calibrados</li>
+              </ul>
+            </article>
+            <article class="status__col card" data-reveal data-spot>
+              <span class="pill">planejado</span>
+              <ul class="highlights highlights--single">
+                <li>licença do repositório</li>
+                <li>desativação de produto pela api e ttl de reserva</li>
+                <li>jaeger persistente e métrica de atraso de consumo</li>
+                <li>a mesma saga orquestrada, para comparar</li>
+              </ul>
+            </article>
+          </div>
+
+          <h3 class="cs-subtitle" data-reveal>aprendizados de engenharia</h3>
+          <div class="cs-cards cs-cards--3 cs-cards--tight" data-reveal>
+            <div class="cs-card"><h4>consistência é desenho</h4><p>vem de transações locais, eventos, idempotência e compensações, cada uma com teste e evidência. não de um framework.</p></div>
+            <div class="cs-card"><h4>incerteza é um estado</h4><p><code>UNKNOWN</code> e <code>CANCELLATION_PENDING</code> existem porque o sistema às vezes não sabe. fingir que sabe cancela pedidos pagos.</p></div>
+            <div class="cs-card"><h4>medir antes de otimizar</h4><p>o gargalo real era o worker, não o lock disputado que parecia o suspeito óbvio.</p></div>
+          </div>
+
+          <h3 class="cs-subtitle" data-reveal>stack tecnológica</h3>
+          <div class="cs-cards cs-cards--2" data-stagger>
+            <article class="cs-card card stack__group" data-reveal data-spot>
+              <h3 class="stack__title"><i class="fas fa-server" aria-hidden="true"></i> linguagem, frameworks e persistência</h3>
+              <ul class="chips"><li class="chip">java 21</li><li class="chip">spring boot 4.2</li><li class="chip">spring kafka 4.2</li><li class="chip">spring data jpa</li><li class="chip">spring jdbc</li><li class="chip">hikaricp</li><li class="chip">bean validation</li><li class="chip">springdoc openapi</li><li class="chip">problem details (rfc 9457)</li><li class="chip">mysql 8.4</li><li class="chip">postgresql 18</li><li class="chip">liquibase 5</li><li class="chip">maven multi-módulo</li></ul>
+            </article>
+            <article class="cs-card card stack__group" data-reveal data-spot>
+              <h3 class="stack__title"><i class="fas fa-bolt" aria-hidden="true"></i> mensageria e contratos</h3>
+              <ul class="chips"><li class="chip">apache kafka 4.3 (kraft)</li><li class="chip">json schema 2020-12</li><li class="chip">dead letter topics</li><li class="chip">ops-cli (kafka-clients)</li></ul>
+            </article>
+            <article class="cs-card card stack__group" data-reveal data-spot>
+              <h3 class="stack__title"><i class="fas fa-binoculars" aria-hidden="true"></i> observabilidade</h3>
+              <ul class="chips"><li class="chip">micrometer</li><li class="chip">opentelemetry (otlp)</li><li class="chip">otel collector</li><li class="chip">jaeger</li><li class="chip">loki</li><li class="chip">prometheus</li><li class="chip">grafana</li><li class="chip">k6</li></ul>
+            </article>
+            <article class="cs-card card stack__group" data-reveal data-spot>
+              <h3 class="stack__title"><i class="fas fa-vial" aria-hidden="true"></i> qualidade, segurança e automação</h3>
+              <ul class="chips"><li class="chip">junit 6</li><li class="chip">mockito</li><li class="chip">testcontainers</li><li class="chip">archunit</li><li class="chip">awaitility</li><li class="chip">jacoco</li><li class="chip">spotless</li><li class="chip">spotbugs</li><li class="chip">maven enforcer</li><li class="chip">gitleaks</li><li class="chip">scanner osv</li><li class="chip">docker compose</li><li class="chip">github actions</li></ul>
+            </article>
+          </div>
+          <p class="tabs__caption" data-reveal><strong>padrões e práticas:</strong> saga coreografada, event-driven architecture, transactional outbox e inbox, database per service, ddd (bounded contexts, aggregates, value objects, eventos de domínio), arquitetura hexagonal (ports and adapters), máquinas de estado, compensação, reconciliação, lease e fencing, adrs.</p>
+
+          <div class="cs-cta card" data-reveal data-spot>
+            <div>
+              <h3>quer ver por dentro?</h3>
+              <p>o repositório traz o código dos três serviços, os 17 adrs, o blueprint de system design, as evidências por fase e os runbooks.</p>
+            </div>
+            <div class="case__links">
+              <a href="https://github.com/GuilhermeDoSantoss/projeto-padrao-saga-coreagrafada" target="_blank" rel="noopener" class="btn btn--primary" data-magnetic><i class="fab fa-github" aria-hidden="true"></i> <span>repositório</span></a>
+              <a href="https://github.com/GuilhermeDoSantoss/projeto-padrao-saga-coreagrafada/blob/main/docs/adr/README.md" target="_blank" rel="noopener" class="btn btn--ghost"><i class="fas fa-scale-balanced" aria-hidden="true"></i> <span>adrs</span></a>
+              <a href="https://github.com/GuilhermeDoSantoss/projeto-padrao-saga-coreagrafada/blob/main/docs/architecture/phase-0-blueprint.md" target="_blank" rel="noopener" class="btn btn--ghost"><i class="fas fa-compass-drafting" aria-hidden="true"></i> <span>blueprint</span></a>
+              <a href="index.html#contact" class="btn btn--ghost"><span>falar comigo</span> <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+          </div>
+          <p class="shots__note" data-reveal>estudo aplicado com conceitos do livro <em>system design workbook</em>, de matheus fidelis, em implementação própria. uma implementação pública de saga coreografada serviu de referência funcional e foi analisada criticamente; nenhum código dela foi reutilizado.</p>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer__wordmark" aria-hidden="true">guilherme dos santos<span>.</span></p>
+      <div class="footer__row">
+        <p>© 2026 guilherme dos santos - engenheiro de software</p>
+        <nav class="footer__links" aria-label="redes">
+          <a href="https://github.com/GuilhermeDoSantoss" target="_blank" rel="noopener" aria-label="github"><i class="fab fa-github" aria-hidden="true"></i></a>
+          <a href="https://www.linkedin.com/in/guilhermedevjava/" target="_blank" rel="noopener" aria-label="linkedin"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+          <a href="#main" class="footer__top" aria-label="voltar ao topo"><i class="fas fa-arrow-up" aria-hidden="true"></i></a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js?v=4" defer></script>
+</body>
+</html>
